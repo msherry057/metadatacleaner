@@ -200,6 +200,47 @@ export function AdobePdfIcon({
   );
 }
 
+export function ExcelCsvIcon({
+  className = "h-4 w-4",
+}: {
+  className?: string;
+}) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+      className={className}
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="M6 2.5H14.5L19.5 7.5V20C19.5 20.8284 18.8284 21.5 18 21.5H6C5.17157 21.5 4.5 20.8284 4.5 20V4C4.5 3.17157 5.17157 2.5 6 2.5Z"
+        fill="#1D6F42"
+        stroke="#145331"
+        strokeWidth="1.25"
+      />
+      <path
+        d="M14.5 2.5V7.5H19.5"
+        stroke="#A7F3D0"
+        strokeWidth="1.25"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M8.5 10.5L12.5 16.5M12.5 10.5L8.5 16.5"
+        stroke="#FFFFFF"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+      <path
+        d="M14.5 11.5H17M14.5 14H17M14.5 16.5H17"
+        stroke="#D1FAE5"
+        strokeWidth="1.25"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 const NAV_ICON_MAP: Record<NavIconKey, (props: IconProps) => React.JSX.Element> = {
   dashboard: DashboardIcon,
   workspace: DashboardIcon,

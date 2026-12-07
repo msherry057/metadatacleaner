@@ -46,7 +46,11 @@ import type {
   WorkspaceAllReportResults,
 } from "@/lib/reports-types";
 import { ReportPreview } from "@/components/reports/report-preview";
-import { AdobePdfIcon, DownloadIcon } from "@/components/ui/icons";
+import {
+  AdobePdfIcon,
+  DownloadIcon,
+  ExcelCsvIcon,
+} from "@/components/ui/icons";
 import { LoadingSkeleton } from "@/components/ui/loading-skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { useWorkspaceFile } from "@/components/workspace/workspace-file-context";
@@ -503,7 +507,7 @@ export function ReportsView() {
             aria-labelledby="report-config-heading"
             className="space-y-6 border-t border-[var(--mrl-border-strong)] pt-5"
           >
-            {executedModules.length > 0 ? (
+            {executedModules.length > 0 && (
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="mrl-section-kicker mr-1">Ready:</span>
                 {executedModules.map((mod) => (
@@ -515,25 +519,6 @@ export function ReportsView() {
                     {mod.label}
                   </Link>
                 ))}
-              </div>
-            ) : (
-              <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--mrl-ink-secondary)]">
-                <span>Run a workflow first:</span>
-                <Link href="/inspector" className="font-medium text-[var(--mrl-accent)] hover:underline">
-                  Inspector
-                </Link>
-                <span>·</span>
-                <Link href="/cleaner" className="font-medium text-[var(--mrl-accent)] hover:underline">
-                  Cleaner
-                </Link>
-                <span>·</span>
-                <Link href="/compare" className="font-medium text-[var(--mrl-accent)] hover:underline">
-                  Compare
-                </Link>
-                <span>·</span>
-                <Link href="/forensics" className="font-medium text-[var(--mrl-accent)] hover:underline">
-                  Forensics
-                </Link>
               </div>
             )}
 
@@ -597,6 +582,7 @@ export function ReportsView() {
                   const meta = REPORT_FORMAT_METADATA[fmtOption];
                   const selected = format === fmtOption;
                   const isPdfFmt = fmtOption === "pdf";
+                  const isCsvFmt = fmtOption === "csv";
                   return (
                     <button
                       ref={(el) => {
@@ -613,17 +599,20 @@ export function ReportsView() {
                         selected
                           ? isPdfFmt
                             ? "border-[#C41E1E] bg-[#C41E1E]/10 text-[var(--mrl-ink)]"
-                            : "border-[var(--mrl-accent)] bg-[var(--mrl-accent-soft)] text-[var(--mrl-ink)]"
+                            : isCsvFmt
+                              ? "border-[#1D6F42] bg-[#1D6F42]/10 text-[var(--mrl-ink)]"
+                              : "border-[var(--mrl-accent)] bg-[var(--mrl-accent-soft)] text-[var(--mrl-ink)]"
                           : "border-[var(--mrl-border)] bg-[var(--mrl-surface)] text-[var(--mrl-ink)] hover:border-[var(--mrl-border-strong)]"
                       }`}
                     >
                       {isPdfFmt && <AdobePdfIcon className="h-5 w-5 shrink-0" />}
+                      {isCsvFmt && <ExcelCsvIcon className="h-5 w-5 shrink-0" />}
                       <div className="min-w-0">
                         <span className="block font-mono text-xs font-semibold uppercase">
                           {meta.extension}
                         </span>
                         <span className="block truncate text-[11px] text-[var(--mrl-ink-secondary)]">
-                          {isPdfFmt ? "Document" : meta.label}
+                          {isPdfFmt ? "Document" : isCsvFmt ? "Spreadsheet" : meta.label}
                         </span>
                       </div>
                     </button>
@@ -643,7 +632,13 @@ export function ReportsView() {
                 type="button"
                 onClick={handleExport}
                 disabled={!canExport || isExporting}
-                className={format === "pdf" ? "mrl-btn-pdf" : "mrl-btn-primary"}
+                className={
+                  format === "pdf"
+                    ? "mrl-btn-pdf"
+                    : format === "csv"
+                      ? "mrl-btn-csv"
+                      : "mrl-btn-primary"
+                }
               >
                 {isExporting ? (
                   <>

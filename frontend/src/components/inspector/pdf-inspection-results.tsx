@@ -835,18 +835,6 @@ export function PdfInspectionResults({
           </>
         )}
       </section>
-
-      {/* Limitations */}
-      <section className="mrl-panel-muted p-4 text-xs text-[var(--mrl-ink-secondary)]">
-        <p className="font-semibold text-[var(--mrl-ink)]">
-          Inspection Scope & Limitations
-        </p>
-        <ul className="mt-1.5 list-disc space-y-1 pl-4">
-          {result.limitations.map((item, idx) => (
-            <li key={`${idx}-${item.slice(0, 24)}`}>{item}</li>
-          ))}
-        </ul>
-      </section>
     </div>
   );
 }

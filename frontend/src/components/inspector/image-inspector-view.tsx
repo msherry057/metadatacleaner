@@ -719,9 +719,9 @@ function InspectionResults({
         )}
 
         {/* Compact Telemetry Grid */}
-        <div className="grid grid-cols-2 gap-4 border-b border-[var(--mrl-border)] p-5 sm:grid-cols-3 lg:grid-cols-6">
-          <div>
-            <p className="mrl-section-kicker">Format</p>
+        <div className="grid grid-cols-2 gap-3 border-b border-[var(--mrl-border)] p-5 sm:grid-cols-3 lg:grid-cols-6">
+          <div className="rounded-[8px] border border-blue-500/20 bg-blue-500/[0.04] p-3 dark:border-blue-400/25 dark:bg-blue-500/[0.08]">
+            <p className="mrl-section-kicker text-blue-700 dark:text-blue-300">Format</p>
             <p className="mt-1 font-mono text-base font-bold text-[var(--mrl-ink)]">
               {file.detected_format}
             </p>
@@ -729,7 +729,7 @@ function InspectionResults({
               {formatFileSize(file.size_bytes)}
             </p>
           </div>
-          <div>
+          <div className="rounded-[8px] border border-[var(--mrl-border)] bg-[var(--mrl-bg)] p-3">
             <p className="mrl-section-kicker">Dimensions</p>
             <p className="mt-1 font-mono text-base font-bold tabular-nums text-[var(--mrl-ink)]">
               {dimensions}
@@ -738,8 +738,8 @@ function InspectionResults({
               {file.mime_type}
             </p>
           </div>
-          <div>
-            <p className="mrl-section-kicker">Total Tags</p>
+          <div className="rounded-[8px] border border-indigo-500/20 bg-indigo-500/[0.04] p-3 dark:border-indigo-400/25 dark:bg-indigo-500/[0.08]">
+            <p className="mrl-section-kicker text-indigo-700 dark:text-indigo-300">Total Tags</p>
             <p className="mt-1 font-mono text-base font-bold tabular-nums text-[var(--mrl-ink)]">
               {counts.total_tags}
             </p>
@@ -747,21 +747,35 @@ function InspectionResults({
               {counts.group_count} group(s)
             </p>
           </div>
-          <div>
-            <p className="mrl-section-kicker">Identifying</p>
+          <div
+            className={`rounded-[8px] border p-3 ${
+              identifyingCount > 0
+                ? "border-amber-500/30 bg-amber-500/[0.07] dark:border-amber-400/30 dark:bg-amber-500/[0.1]"
+                : "border-emerald-500/25 bg-emerald-500/[0.05] dark:border-emerald-400/25 dark:bg-emerald-500/[0.08]"
+            }`}
+          >
+            <p
+              className={`mrl-section-kicker ${
+                identifyingCount > 0
+                  ? "text-amber-700 dark:text-amber-300"
+                  : "text-emerald-700 dark:text-emerald-300"
+              }`}
+            >
+              Identifying
+            </p>
             <p className="mt-1 font-mono text-base font-bold tabular-nums text-[var(--mrl-ink)]">
               {identifyingCount}
             </p>
             <p className="text-[11px] text-[var(--mrl-ink-secondary)]">Descriptive / PII</p>
           </div>
-          <div>
+          <div className="rounded-[8px] border border-[var(--mrl-border)] bg-[var(--mrl-bg)] p-3">
             <p className="mrl-section-kicker">Technical</p>
-            <p className="mt-1 font-mono text-base font-bold tabular-nums text-[var(--mrl-ink-secondary)]">
+            <p className="mt-1 font-mono text-base font-bold tabular-nums text-[var(--mrl-ink)]">
               {technicalCount}
             </p>
             <p className="text-[11px] text-[var(--mrl-ink-secondary)]">Container / Spec</p>
           </div>
-          <div className="col-span-2 sm:col-span-1">
+          <div className="col-span-2 rounded-[8px] border border-[var(--mrl-border)] bg-[var(--mrl-bg)] p-3 sm:col-span-1">
             <p className="mrl-section-kicker">SHA-256 Digest</p>
             {file.sha256 ? (
               <div className="mt-1 flex items-center gap-1.5">

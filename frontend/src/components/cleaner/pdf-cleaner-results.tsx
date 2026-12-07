@@ -438,17 +438,6 @@ export function PdfCleanerResults({
           )}
         </div>
       </section>
-
-      <section className="mrl-panel-muted p-4 text-xs text-[var(--mrl-ink-secondary)]">
-        <p className="font-semibold text-[var(--mrl-ink)]">
-          PDF Cleaning Scope & Limitations
-        </p>
-        <ul className="mt-1.5 list-disc space-y-1 pl-4">
-          {result.limitations.map((lim, i) => (
-            <li key={`${i}-${lim.slice(0, 20)}`}>{lim}</li>
-          ))}
-        </ul>
-      </section>
     </div>
   );
 }

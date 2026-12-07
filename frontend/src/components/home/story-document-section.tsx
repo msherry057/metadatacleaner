@@ -1,3 +1,5 @@
+import Image from "next/image";
+
 const DOC_EXTRACTED_TAGS = [
   { group: "PDF /Info", label: "Author", value: "R. Henderson" },
   { group: "PDF XMP", label: "Creator Tool", value: "Editorial Layout 2025" },
@@ -25,28 +27,31 @@ export function StoryDocumentSection() {
                 {/* Realistic PDF Specimen */}
                 <div
                   data-doc-specimen
-                  className="rounded-[6px] border border-[var(--mrl-border-strong)] bg-[var(--mrl-surface)] p-5"
+                  className="group overflow-hidden rounded-[12px] border border-[var(--mrl-border-strong)] bg-[var(--mrl-surface)] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:shadow-[0_14px_34px_rgba(7,16,19,0.1)] dark:hover:shadow-[0_14px_34px_rgba(0,0,0,0.55)]"
                 >
-                  <div className="flex items-center justify-between border-b border-[var(--mrl-border)] pb-3 text-xs">
-                    <span className="font-medium text-[var(--mrl-ink)]">
-                      quarterly_brief.pdf
-                    </span>
-                    <span className="rounded-[3px] border border-[var(--mrl-border)] bg-[var(--mrl-bg)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--mrl-ink-secondary)]">
+                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-[var(--mrl-surface-subtle)]">
+                    <Image
+                      src="/images/pdf-specimen.jpg"
+                      alt="Editorial PDF document visual"
+                      width={800}
+                      height={500}
+                      unoptimized
+                      className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
+                    />
+                    <span className="absolute top-3 right-3 rounded-[5px] border border-white/25 bg-black/55 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-white backdrop-blur-sm">
                       PDF 1.7
                     </span>
                   </div>
 
-                  {/* Minimalist miniature document page representation */}
-                  <div className="mt-4 space-y-2.5 rounded-[4px] border border-[var(--mrl-border)] bg-[var(--mrl-bg)]/55 p-3.5">
-                    <div className="h-2.5 w-2/3 rounded-[1px] bg-[var(--mrl-ink)]/85" />
-                    <div className="h-1.5 w-full rounded-[1px] bg-[var(--mrl-ink-secondary)]/30" />
-                    <div className="h-1.5 w-11/12 rounded-[1px] bg-[var(--mrl-ink-secondary)]/30" />
-                    <div className="h-1.5 w-4/5 rounded-[1px] bg-[var(--mrl-ink-secondary)]/30" />
-                    <div className="mt-3 flex flex-wrap gap-1.5 border-t border-[var(--mrl-border)] pt-2.5">
-                      <span className="rounded-[3px] bg-[var(--mrl-surface)] px-2 py-0.5 text-[10px] text-[var(--mrl-ink-secondary)]">
+                  <div className="border-t border-[var(--mrl-border)] px-4 py-3.5">
+                    <p className="text-xs font-semibold text-[var(--mrl-ink)]">
+                      quarterly_brief.pdf
+                    </p>
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      <span className="rounded-[4px] bg-[var(--mrl-bg)] px-2 py-0.5 text-[11px] text-[var(--mrl-ink-secondary)]">
                         /Info catalog
                       </span>
-                      <span className="rounded-[3px] bg-[var(--mrl-surface)] px-2 py-0.5 text-[10px] text-[var(--mrl-ink-secondary)]">
+                      <span className="rounded-[4px] bg-[var(--mrl-bg)] px-2 py-0.5 text-[11px] text-[var(--mrl-ink-secondary)]">
                         XMP stream
                       </span>
                     </div>
@@ -56,30 +61,34 @@ export function StoryDocumentSection() {
                 {/* Realistic DOCX Specimen */}
                 <div
                   data-doc-specimen
-                  className="rounded-[6px] border border-[var(--mrl-border-strong)] bg-[var(--mrl-surface)] p-5"
+                  className="group overflow-hidden rounded-[12px] border border-[var(--mrl-border-strong)] bg-[var(--mrl-surface)] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:shadow-[0_14px_34px_rgba(7,16,19,0.1)] dark:hover:shadow-[0_14px_34px_rgba(0,0,0,0.55)]"
                 >
-                  <div className="flex items-center justify-between border-b border-[var(--mrl-border)] pb-3 text-xs">
-                    <span className="font-medium text-[var(--mrl-ink)]">
-                      agreement_draft.docx
-                    </span>
-                    <span className="rounded-[3px] border border-[var(--mrl-border)] bg-[var(--mrl-bg)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--mrl-ink-secondary)]">
+                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-[var(--mrl-surface-subtle)]">
+                    <Image
+                      src="/images/docx-specimen.jpg"
+                      alt="Editorial Word document visual"
+                      width={800}
+                      height={500}
+                      unoptimized
+                      className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
+                    />
+                    <span className="absolute top-3 right-3 rounded-[5px] border border-white/25 bg-black/55 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-white backdrop-blur-sm">
                       OOXML
                     </span>
                   </div>
 
-                  <div className="mt-4 space-y-2.5 rounded-[4px] border border-[var(--mrl-border)] bg-[var(--mrl-bg)]/55 p-3.5">
-                    <div className="h-2.5 w-1/2 rounded-[1px] bg-[var(--mrl-ink)]/85" />
-                    <div className="h-1.5 w-full rounded-[1px] bg-[var(--mrl-ink-secondary)]/30" />
-                    <div className="h-1.5 w-10/12 rounded-[1px] bg-[var(--mrl-ink-secondary)]/30" />
-                    <div className="h-1.5 w-3/4 rounded-[1px] bg-[var(--mrl-ink-secondary)]/30" />
-                    <div className="mt-3 flex flex-wrap gap-1.5 border-t border-[var(--mrl-border)] pt-2.5">
-                      <span className="rounded-[3px] bg-[var(--mrl-surface)] px-2 py-0.5 text-[10px] text-[var(--mrl-ink-secondary)]">
+                  <div className="border-t border-[var(--mrl-border)] px-4 py-3.5">
+                    <p className="text-xs font-semibold text-[var(--mrl-ink)]">
+                      agreement_draft.docx
+                    </p>
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      <span className="rounded-[4px] bg-[var(--mrl-bg)] px-2 py-0.5 text-[11px] text-[var(--mrl-ink-secondary)]">
                         core.xml
                       </span>
-                      <span className="rounded-[3px] bg-[var(--mrl-surface)] px-2 py-0.5 text-[10px] text-[var(--mrl-ink-secondary)]">
+                      <span className="rounded-[4px] bg-[var(--mrl-bg)] px-2 py-0.5 text-[11px] text-[var(--mrl-ink-secondary)]">
                         app.xml
                       </span>
-                      <span className="rounded-[3px] bg-[var(--mrl-surface)] px-2 py-0.5 text-[10px] text-[var(--mrl-ink-secondary)]">
+                      <span className="rounded-[4px] bg-[var(--mrl-bg)] px-2 py-0.5 text-[11px] text-[var(--mrl-ink-secondary)]">
                         custom.xml
                       </span>
                     </div>
@@ -150,10 +159,9 @@ export function StoryDocumentSection() {
               Documents, without unnecessary metadata.
             </h2>
             <p className="mrl-supporting max-w-md text-base leading-[1.68] text-[var(--mrl-ink-secondary)] sm:text-[1.125rem]">
-              PDF and DOCX workflows include inspection, cleaning, before/after
-              comparison, structural forensics, and audit reports. Clear author
-              names, creators, revision history, custom XML fields, PDF Info,
-              and XMP streams cleanly.
+              Inspect, clean, and compare PDF and Word (.docx) files. Remove
+              author names, editing history, custom properties, and hidden
+              document details in one step.
             </p>
           </div>
         </div>

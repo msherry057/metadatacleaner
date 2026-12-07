@@ -2,22 +2,20 @@
 
 import Link from "next/link";
 import {
-  useEffect,
   useRef,
   useState,
   type ChangeEvent,
   type DragEvent,
 } from "react";
 import {
-  isBrowserPreviewableImage,
   isDocxFile,
   isPdfFile,
   validateUploadFile,
 } from "@/lib/file-utils";
 import { DropzoneArtwork } from "@/components/workspace/dropzone-artwork";
+import { FilePreviewTile } from "@/components/workspace/file-preview-tile";
 import { ArrowRightIcon, UploadIcon } from "@/components/ui/icons";
 import { Spinner } from "@/components/ui/spinner";
-import { StatusBadge } from "@/components/ui/status-badge";
 import { useWorkspaceFile } from "@/components/workspace/workspace-file-context";
 
 export interface DropzoneFormatChip {
@@ -34,12 +32,6 @@ const DEFAULT_SUPPORTED_CHIPS: readonly DropzoneFormatChip[] = [
   { label: "TIFF · HEIC (Read-only)", limited: true },
 ];
 
-interface LocalPreviewState {
-  file: File;
-  url: string;
-  failed: boolean;
-}
-
 interface DropzoneNotice {
   kind: "info" | "error";
   label?: string;
@@ -50,13 +42,10 @@ export function FileDropzone({
   showInspectorLink = true,
   showCleanerLink = true,
   accept,
-  stepNumber,
-  title = "Source File",
-  subtitle = "Select a file to stage.",
   stagedNote,
   supportedChips = DEFAULT_SUPPORTED_CHIPS,
-  dropHeadline = "Drop a file here, or select from your device",
-  dropSummary = "Maximum 10 MB per upload",
+  dropHeadline = "Drop a file here, or choose from your device",
+  dropSummary = "Maximum 10 MB per file",
   isProcessing = false,
   processingStatus = "idle",
   processingLabel,
@@ -85,42 +74,8 @@ export function FileDropzone({
   const [isDragging, setIsDragging] = useState(false);
   const [isValidating, setIsValidating] = useState(false);
   const [notice, setNotice] = useState<DropzoneNotice | null>(null);
-  const [previewState, setPreviewState] = useState<LocalPreviewState | null>(
-    null
-  );
 
   const busy = isProcessing || processingStatus === "processing" || isValidating;
-  const canPreviewInBrowser = stagedFile
-    ? isBrowserPreviewableImage(stagedFile)
-    : false;
-
-  useEffect(() => {
-    if (!stagedFile || !canPreviewInBrowser) {
-      return;
-    }
-
-    let cancelled = false;
-    const objectUrl = URL.createObjectURL(stagedFile);
-
-    Promise.resolve().then(() => {
-      if (!cancelled) {
-        setPreviewState({ file: stagedFile, url: objectUrl, failed: false });
-      }
-    });
-
-    return () => {
-      cancelled = true;
-      URL.revokeObjectURL(objectUrl);
-    };
-  }, [stagedFile, canPreviewInBrowser]);
-
-  const activePreviewUrl =
-    stagedFile &&
-    canPreviewInBrowser &&
-    previewState?.file === stagedFile &&
-    !previewState.failed
-      ? previewState.url
-      : null;
 
   const formatBadgeLabel = fileInfo
     ? fileInfo.extension !== "None"
@@ -228,49 +183,11 @@ export function FileDropzone({
     }
   };
 
-  const statusBadge = busy ? (
-    <StatusBadge
-      variant="checking"
-      label={isValidating ? "Validating" : "Processing"}
-      showDot
-    />
-  ) : processingStatus === "error" || processingError ? (
-    <StatusBadge variant="offline" label="Failed" showDot />
-  ) : processingStatus === "success" ? (
-    <StatusBadge variant="available" label="Completed" showDot />
-  ) : fileInfo ? (
-    <StatusBadge variant="available" label="Staged" showDot />
-  ) : (
-    <StatusBadge variant="planned" label="Awaiting File" showDot />
-  );
-
   return (
     <section
-      aria-labelledby="file-staging-heading"
+      aria-label="File staging"
       className="mrl-panel overflow-hidden"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--mrl-border)] bg-[var(--mrl-surface-subtle)] px-5 py-3">
-        <div className="flex items-center gap-2.5">
-          {stepNumber && (
-            <span className="inline-flex h-5 shrink-0 items-center rounded-[4px] border border-[var(--mrl-border-strong)] bg-[var(--mrl-surface)] px-1.5 text-[11px] font-medium tabular-nums text-[var(--mrl-ink)]">
-              {stepNumber}
-            </span>
-          )}
-          <div>
-            <h2
-              id="file-staging-heading"
-              className="text-sm font-medium tracking-tight text-[var(--mrl-ink)]"
-            >
-              {title}
-            </h2>
-            {subtitle && (
-              <p className="mt-0.5 text-xs text-[var(--mrl-ink-secondary)]">{subtitle}</p>
-            )}
-          </div>
-        </div>
-        {statusBadge}
-      </div>
-
       <div className="p-5">
         <input
           ref={inputRef}
@@ -284,16 +201,15 @@ export function FileDropzone({
         {!fileInfo ? (
           <div
             data-testid="file-dropzone-area"
-            onClick={openFilePicker}
             onDragEnter={handleDragEnter}
             onDragOver={handleDragOver}
             onDragLeave={handleDragLeave}
             onDrop={handleDrop}
             aria-label="File upload dropzone. Drag and drop a file here or click Select File."
-            className={`group relative flex cursor-pointer flex-col items-center justify-center overflow-hidden rounded-[10px] border-[1.5px] border-dashed px-6 py-11 text-center transition-all duration-200 sm:px-10 sm:py-13 ${
+            className={`group relative overflow-hidden rounded-[10px] border-[1.5px] border-dashed p-6 transition-all duration-200 sm:p-8 ${
               isDragging
                 ? "border-[var(--mrl-accent)] bg-[var(--mrl-accent-soft)]"
-                : "border-[var(--mrl-border-strong)] bg-[var(--mrl-bg)] hover:border-[var(--mrl-accent)] hover:bg-[var(--mrl-surface-subtle)]"
+                : "border-[var(--mrl-border-strong)] bg-[var(--mrl-bg)] hover:border-[var(--mrl-accent)]"
             }`}
           >
             {isValidating && (
@@ -305,57 +221,59 @@ export function FileDropzone({
               </div>
             )}
 
-            <DropzoneArtwork dragging={isDragging} busy={busy} />
+            <div className="grid items-center gap-6 md:grid-cols-12">
+              <div className="flex flex-col items-start text-left md:col-span-7">
+                <DropzoneArtwork dragging={isDragging} busy={busy} />
 
-            <p className="mt-4 text-[15px] font-medium tracking-tight text-[var(--mrl-ink)] sm:text-base">
-              {isDragging
-                ? "Release to stage file"
-                : isValidating
-                  ? "Validating file..."
-                  : dropHeadline}
-            </p>
+                <p className="mt-4 text-base font-semibold tracking-tight text-[var(--mrl-ink)] sm:text-lg">
+                  {isDragging
+                    ? "Drop file to add"
+                    : isValidating
+                      ? "Checking file..."
+                      : dropHeadline}
+                </p>
 
-            {isValidating ? (
-              <div
-                role="status"
-                aria-live="polite"
-                className="mt-2 inline-flex items-center gap-2 text-xs font-medium text-[var(--mrl-accent)]"
-              >
-                <Spinner className="h-3.5 w-3.5" />
-                <span>Checking file format and preparing local preview...</span>
-              </div>
-            ) : (
-              <p className="mt-1.5 text-xs text-[var(--mrl-ink-secondary)]">
-                {isDragging
-                  ? "Local validation begins immediately on drop"
-                  : dropSummary}
-              </p>
-            )}
+                {isValidating ? (
+                  <div
+                    role="status"
+                    aria-live="polite"
+                    className="mt-1.5 inline-flex items-center gap-2 text-xs font-medium text-[var(--mrl-accent)]"
+                  >
+                    <Spinner className="h-3.5 w-3.5" />
+                    <span>Reading file details...</span>
+                  </div>
+                ) : (
+                  <p className="mt-1.5 text-sm text-[var(--mrl-ink-secondary)]">
+                    {isDragging ? "Drop now to open preview" : dropSummary}
+                  </p>
+                )}
 
-            <button
-              type="button"
-              disabled={busy}
-              onClick={(event) => {
-                event.stopPropagation();
-                openFilePicker();
-              }}
-              className="mrl-btn-accent mt-6 min-h-11 rounded-[10px] px-7 py-2.5 text-sm"
-            >
-              <UploadIcon className="h-4 w-4" />
-              <span>{isValidating ? "Validating..." : "Select File"}</span>
-            </button>
-
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-1.5">
-              {supportedChips.map((chip) => (
-                <span
-                  key={chip.label}
-                  className={
-                    chip.limited ? "mrl-chip mrl-chip-limited" : "mrl-chip"
-                  }
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={openFilePicker}
+                  className="mrl-btn-accent mt-5 min-h-11 rounded-[10px] px-7 py-2.5"
                 >
-                  {chip.label}
-                </span>
-              ))}
+                  <UploadIcon className="h-4 w-4" />
+                  <span>{isValidating ? "Checking..." : "Select File"}</span>
+                </button>
+              </div>
+
+              <div className="rounded-[10px] border border-[var(--mrl-border)] bg-[var(--mrl-surface)] p-4 text-left md:col-span-5">
+                <p className="mrl-section-kicker">Supported Formats</p>
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {supportedChips.map((chip) => (
+                    <span
+                      key={chip.label}
+                      className={
+                        chip.limited ? "mrl-chip mrl-chip-limited" : "mrl-chip"
+                      }
+                    >
+                      {chip.label}
+                    </span>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
         ) : (
@@ -364,7 +282,7 @@ export function FileDropzone({
             onDragOver={handleDragOver}
             onDragLeave={handleDragLeave}
             onDrop={handleDrop}
-            className={`mrl-panel-reveal relative overflow-hidden rounded-[10px] border p-4 transition-all duration-200 ${
+            className={`mrl-panel-reveal relative overflow-hidden rounded-[10px] border p-5 transition-all duration-200 ${
               isDragging
                 ? "border-[var(--mrl-accent)] bg-[var(--mrl-accent-soft)]"
                 : "border-[var(--mrl-border)] bg-[var(--mrl-bg)]"
@@ -378,50 +296,26 @@ export function FileDropzone({
                 <span />
               </div>
             )}
-            <div className="space-y-4 border-b border-[var(--mrl-border)] pb-4">
-              <div className="flex min-w-0 items-start gap-3.5">
-                <div className="shrink-0">
-                  {activePreviewUrl ? (
-                    <div className="overflow-hidden rounded-[4px] border border-[var(--mrl-border-strong)] bg-[var(--mrl-surface)]">
-                      <div className="flex h-20 w-24 items-center justify-center bg-[var(--mrl-surface-subtle)] p-1">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={activePreviewUrl}
-                          alt={`Local preview of ${fileInfo.name}`}
-                          onError={() =>
-                            setPreviewState((prev) =>
-                              prev && prev.file === stagedFile
-                                ? { ...prev, failed: true }
-                                : prev
-                            )
-                          }
-                          className="max-h-full max-w-full object-contain"
-                        />
-                      </div>
-                      <div className="border-t border-[var(--mrl-border)] bg-[var(--mrl-surface)] px-1.5 py-0.5 text-center text-[10px] font-medium text-[var(--mrl-ink-secondary)]">
-                        Preview
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="flex h-[102px] w-24 flex-col items-center justify-center rounded-[4px] border border-[var(--mrl-border)] bg-[var(--mrl-surface)] px-2 text-center">
-                      <span className="rounded-[3px] border border-[var(--mrl-border)] bg-[var(--mrl-surface-subtle)] px-2 py-0.5 text-[11px] font-medium text-[var(--mrl-ink)]">
-                        {formatBadgeLabel}
-                      </span>
-                      <span className="mt-1.5 text-[10px] leading-tight text-[var(--mrl-ink-secondary)]">
-                        No preview
-                      </span>
-                    </div>
-                  )}
-                </div>
+            <div className="grid gap-6 border-b border-[var(--mrl-border)] pb-5 md:grid-cols-12 md:items-center">
+              <div className="md:col-span-5">
+                {stagedFile && (
+                  <FilePreviewTile
+                    file={stagedFile}
+                    fileName={fileInfo.name}
+                    fallbackLabel={formatBadgeLabel}
+                  />
+                )}
+              </div>
 
-                <div className="min-w-0 flex-1 pt-0.5">
+              <div className="min-w-0 space-y-4 md:col-span-7">
+                <div>
                   <p
                     title={fileInfo.name}
-                    className="break-all text-sm font-medium text-[var(--mrl-ink)] sm:truncate sm:break-normal"
+                    className="break-all text-base font-semibold text-[var(--mrl-ink)] sm:truncate sm:break-normal"
                   >
                     {fileInfo.name}
                   </p>
-                  <p className="mt-1 whitespace-nowrap text-xs tabular-nums text-[var(--mrl-ink-secondary)]">
+                  <p className="mt-1 text-sm tabular-nums text-[var(--mrl-ink-secondary)]">
                     {fileInfo.category} · {fileInfo.formattedSize}
                   </p>
                   {busy && (
@@ -430,50 +324,50 @@ export function FileDropzone({
                       className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-[var(--mrl-accent)]"
                     >
                       <Spinner className="h-3.5 w-3.5" />
-                      <span>{processingLabel ?? "Processing file..."}</span>
+                      <span>{processingLabel ?? "Working on your file..."}</span>
                     </p>
                   )}
                 </div>
-              </div>
 
-              <div className="flex flex-wrap items-center gap-2">
-                {showInspectorLink && (
-                  <Link href="/inspector" className="mrl-btn-primary text-xs">
-                    Inspect Metadata
-                    <ArrowRightIcon className="h-3.5 w-3.5" />
-                  </Link>
-                )}
-                {stagedFile && isPdfFile(stagedFile) && showInspectorLink && (
-                  <Link href="/forensics" className="mrl-btn-secondary">
-                    PDF Forensics
-                  </Link>
-                )}
-                {stagedFile && isDocxFile(stagedFile) && showInspectorLink && (
-                  <Link href="/forensics" className="mrl-btn-secondary">
-                    DOCX Forensics
-                  </Link>
-                )}
-                {showCleanerLink && (
-                  <Link href="/cleaner" className="mrl-btn-secondary">
-                    Clean Metadata
-                  </Link>
-                )}
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={openFilePicker}
-                  className="mrl-btn-secondary"
-                >
-                  Replace
-                </button>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={handleClear}
-                  className="mrl-btn-danger"
-                >
-                  Clear
-                </button>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  {showInspectorLink && (
+                    <Link href="/inspector" className="mrl-btn-primary">
+                      Inspect Metadata
+                      <ArrowRightIcon className="h-4 w-4" />
+                    </Link>
+                  )}
+                  {stagedFile && isPdfFile(stagedFile) && showInspectorLink && (
+                    <Link href="/forensics" className="mrl-btn-indigo">
+                      PDF Checks
+                    </Link>
+                  )}
+                  {stagedFile && isDocxFile(stagedFile) && showInspectorLink && (
+                    <Link href="/forensics" className="mrl-btn-indigo">
+                      DOCX Checks
+                    </Link>
+                  )}
+                  {showCleanerLink && (
+                    <Link href="/cleaner" className="mrl-btn-accent">
+                      Clean Metadata
+                    </Link>
+                  )}
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={openFilePicker}
+                    className="mrl-btn-forest"
+                  >
+                    Replace
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={handleClear}
+                    className="mrl-btn-danger"
+                  >
+                    Remove
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -527,19 +421,19 @@ export function FileDropzone({
           <div
             role={notice?.kind === "error" || processingError ? "alert" : "status"}
             aria-live="polite"
-            className={`mrl-panel-reveal mt-3 flex flex-wrap items-center justify-between gap-3 rounded-[4px] border px-3.5 py-2.5 text-xs ${
+            className={`mrl-panel-reveal mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[8px] border px-4 py-3 text-sm ${
               notice?.kind === "error" || processingError
-                ? "border-[var(--mrl-ink)] bg-[var(--mrl-surface-subtle)] text-[var(--mrl-ink)]"
+                ? "border-red-500/45 border-l-4 border-l-red-600 bg-red-500/10 text-red-700 dark:text-red-300"
                 : "border-[var(--mrl-accent)] bg-[var(--mrl-accent-soft)] text-[var(--mrl-ink)]"
             }`}
           >
             <div className="space-y-0.5">
               {(notice?.label || processingError) && (
-                <p className="font-medium text-[var(--mrl-ink)]">
-                  {processingError ? "Processing failed" : notice?.label}
+                <p className="font-semibold">
+                  {processingError ? "Could not read file" : notice?.label}
                 </p>
               )}
-              <p className="text-[var(--mrl-ink-secondary)]">
+              <p className={notice?.kind === "error" || processingError ? "opacity-90" : "text-[var(--mrl-ink-secondary)]"}>
                 {processingError ?? notice?.text}
               </p>
             </div>

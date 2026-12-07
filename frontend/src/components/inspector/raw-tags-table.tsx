@@ -11,7 +11,7 @@ import {
 } from "@/lib/metadata-format";
 import { DEFAULT_TABLE_PAGE_SIZE, paginateItems } from "@/lib/pagination";
 import { MetadataValueDisplay } from "@/components/inspector/metadata-value-display";
-import { DownloadIcon } from "@/components/ui/icons";
+import { DownloadIcon, ExcelCsvIcon } from "@/components/ui/icons";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { TablePagination } from "@/components/ui/table-pagination";
 
@@ -176,9 +176,9 @@ export function RawTagsTable({
             type="button"
             disabled={filteredTags.length === 0}
             onClick={handleExportCsv}
-            className="mrl-btn-secondary min-h-8 px-2.5 py-1 text-xs"
+            className="mrl-btn-csv"
           >
-            <DownloadIcon className="h-3.5 w-3.5" />
+            <ExcelCsvIcon className="h-4 w-4 shrink-0" />
             CSV
           </button>
           <button

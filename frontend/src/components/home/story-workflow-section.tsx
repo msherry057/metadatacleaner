@@ -65,63 +65,47 @@ export function StoryWorkflowSection() {
           </p>
         </div>
 
-        {/* Slow-Motion Cinematic Timeline Track & 5-Stage Sequence */}
+        {/* Slow-Motion Curved Timeline Track & 5-Stage Sequence */}
         <div className="relative mt-12">
-          {/* Desktop Continuous SVG Timeline Visualization */}
+          {/* Desktop Continuous Curved SVG Pathway */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute top-[12px] right-10 left-10 hidden lg:block"
+            className="pointer-events-none mb-4 hidden px-6 lg:block"
           >
             <svg
-              viewBox="0 0 1000 12"
+              viewBox="0 0 1000 48"
+              fill="none"
               preserveAspectRatio="none"
-              className="h-3 w-full overflow-visible"
+              className="h-12 w-full overflow-visible"
             >
-              <line
-                x1="0"
-                y1="6"
-                x2="1000"
-                y2="6"
-                stroke="var(--mrl-border)"
+              {/* Subtle dashed reference curve */}
+              <path
+                d="M 20 24 C 120 4, 180 4, 260 24 C 340 44, 420 44, 500 24 C 580 4, 660 4, 740 24 C 820 44, 900 44, 980 24"
+                stroke="var(--mrl-border-strong)"
+                strokeOpacity="0.4"
                 strokeWidth="1.5"
+                strokeDasharray="4 6"
               />
-              <line
-                x1="0"
-                y1="6"
-                x2="1000"
-                y2="6"
-                stroke="var(--mrl-ink-secondary)"
-                strokeOpacity="0.22"
-                strokeWidth="1.25"
-                strokeDasharray="3 5"
-              />
-              <line
+              {/* Smooth scroll-filled curved progress pathway */}
+              <path
                 data-workflow-rail
-                x1="0"
-                y1="6"
-                x2="1000"
-                y2="6"
+                d="M 20 24 C 120 4, 180 4, 260 24 C 340 44, 420 44, 500 24 C 580 4, 660 4, 740 24 C 820 44, 900 44, 980 24"
                 stroke="var(--mrl-accent)"
-                strokeWidth="2.25"
+                strokeWidth="2.5"
                 strokeLinecap="round"
               />
-              <circle
-                data-workflow-pulse-ring
-                cx="0"
-                cy="6"
-                r="7"
-                fill="none"
-                stroke="var(--mrl-accent)"
-                strokeOpacity="0.35"
-                strokeWidth="1.25"
-              />
-              <circle
-                data-workflow-pulse
-                cx="0"
-                cy="6"
-                r="3.5"
-                fill="var(--mrl-accent)"
-              />
+              {/* Milestone nodes along the curve */}
+              {[20, 260, 500, 740, 980].map((cx) => (
+                <circle
+                  key={cx}
+                  cx={cx}
+                  cy="24"
+                  r="4"
+                  fill="var(--mrl-bg)"
+                  stroke="var(--mrl-accent)"
+                  strokeWidth="1.75"
+                />
+              ))}
             </svg>
           </div>
 
@@ -141,7 +125,7 @@ export function StoryWorkflowSection() {
                   >
                     {stage.step}
                   </span>
-                  <div className="relative z-10 bg-[var(--mrl-bg)] px-2">
+                  <div>
                     <h3 className="text-base font-medium text-[var(--mrl-ink)]">
                       {stage.title}
                     </h3>
@@ -235,7 +219,10 @@ export function StoryWorkflowSection() {
             Ready to inspect or sanitize a file? Stage images, PDFs, or DOCX
             files in browser memory inside the workspace.
           </p>
-          <Link href="/workspace" className="mrl-btn-primary group shrink-0">
+          <Link
+            href="/workspace"
+            className="mrl-btn-primary group shrink-0 rounded-[14px] px-6 py-3"
+          >
             <span>Open Workspace</span>
             <ArrowRight
               strokeWidth={1.5}

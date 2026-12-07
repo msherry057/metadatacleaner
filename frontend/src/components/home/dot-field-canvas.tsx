@@ -29,26 +29,26 @@ function getFieldPalette(): FieldPalette {
     document.documentElement.dataset.theme === "dark";
 
   if (isDark) {
-    // Rich cobalt blue dots concentrated softly over pure #000000 black
+    // Rich cobalt/royal blue dots concentrated softly over pure #000000 black
     return {
-      baseR: 52,
-      baseG: 118,
-      baseB: 198,
-      accentR: 116,
-      accentG: 164,
-      accentB: 222,
-      alphaLift: 0.05,
+      baseR: 56,
+      baseG: 130,
+      baseB: 242,
+      accentR: 120,
+      accentG: 186,
+      accentB: 255,
+      alphaLift: 0.14,
     };
   }
 
   return {
-    baseR: 38,
-    baseG: 96,
-    baseB: 164,
-    accentR: 70,
-    accentG: 132,
-    accentB: 204,
-    alphaLift: 0,
+    baseR: 37,
+    baseG: 99,
+    baseB: 235,
+    accentR: 59,
+    accentG: 130,
+    accentB: 246,
+    alphaLift: 0.08,
   };
 }
 
@@ -248,8 +248,8 @@ export function DotFieldCanvas({ className = "" }: DotFieldCanvasProps) {
 
         const radius = baseRadius[i] + proximity * 0.95;
         const alpha = Math.min(
-          0.6,
-          baseAlpha[i] + palette.alphaLift + proximity * 0.3
+          0.74,
+          baseAlpha[i] + palette.alphaLift + proximity * 0.34
         );
 
         if (proximity > 0.03) {

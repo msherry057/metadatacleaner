@@ -8,6 +8,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { AnimatedPhrase } from "@/components/home/animated-phrase";
 import { StoryDocumentSection } from "@/components/home/story-document-section";
+import { StoryFaqSection } from "@/components/home/story-faq-section";
 import { StoryImageSection } from "@/components/home/story-image-section";
 import { StoryLimitedSection } from "@/components/home/story-limited-section";
 import { StoryWorkflowSection } from "@/components/home/story-workflow-section";
@@ -169,16 +170,15 @@ export function EditorialHome() {
 
             // Section 2: PDF & DOCX specimen entry + metadata strip to comparison
             gsap.from("[data-doc-specimen]", {
-              y: 26,
-              opacity: 0,
-              duration: 0.65,
-              stagger: 0.14,
+              y: 18,
+              duration: 0.55,
+              stagger: 0.12,
               ease: "power3.out",
               clearProps: "transform",
               scrollTrigger: {
                 trigger: "#story-documents",
-                start: "top 80%",
-                toggleActions: "play none none reverse",
+                start: "top 92%",
+                once: true,
               },
             });
 
@@ -216,20 +216,15 @@ export function EditorialHome() {
                 0.6
               );
 
-            // Section 4: Slow-motion cinematic workflow timeline scrub
-            const rail = root.querySelector<SVGLineElement>(
+            // Section 4: Slow-motion curved workflow timeline scrub
+            const rail = root.querySelector<SVGPathElement>(
               "[data-workflow-rail]"
             );
-            const pulse = root.querySelector<SVGCircleElement>(
-              "[data-workflow-pulse]"
-            );
-            const pulseRing = root.querySelector<SVGCircleElement>(
-              "[data-workflow-pulse-ring]"
-            );
+            const railLength = rail ? rail.getTotalLength() : 1080;
             if (rail) {
               gsap.set(rail, {
-                strokeDasharray: 1000,
-                strokeDashoffset: 1000,
+                strokeDasharray: railLength,
+                strokeDashoffset: railLength,
               });
             }
 
@@ -257,13 +252,6 @@ export function EditorialHome() {
               workflowTimeline.to(
                 rail,
                 { strokeDashoffset: 0, duration: 0.9, ease: "none" },
-                0
-              );
-            }
-            if (pulse && pulseRing && isDesktop) {
-              workflowTimeline.to(
-                [pulse, pulseRing],
-                { attr: { cx: 1000 }, duration: 0.9, ease: "none" },
                 0
               );
             }
@@ -352,21 +340,14 @@ export function EditorialHome() {
           </h1>
 
           <p className="mrl-supporting mt-6 max-w-2xl text-[1.125rem] leading-[1.65] text-[var(--mrl-ink-secondary)] sm:text-[1.25rem]">
-            Inspect embedded EXIF, document, and provenance metadata, then
-            generate verified clean copies before files leave your hands.
+            See hidden details inside your photos and documents, then save a
+            clean copy before sharing.
           </p>
 
-          <div className="mt-9 flex w-full max-w-4xl flex-col items-center justify-between gap-5 border-t border-[var(--mrl-border)]/70 pt-6 sm:flex-row sm:items-center">
-            <p className="text-center text-base font-bold tracking-tight sm:text-left sm:text-[1.0625rem]">
-              <span className="text-[var(--mrl-ink)]">Why remove metadata? </span>
-              <span className="text-[var(--mrl-accent)]">
-                Stripping hidden GPS, device &amp; author tags protects your privacy.
-              </span>
-            </p>
-
+          <div className="mt-9 flex justify-center">
             <Link
               href="/workspace"
-              className="mrl-btn-primary group shrink-0 px-6 py-3"
+              className="mrl-btn-primary group shrink-0 rounded-[14px] px-7 py-3.5"
             >
               <span>Explore Metadata Cleaner</span>
               <ArrowRight
@@ -393,6 +374,7 @@ export function EditorialHome() {
       <StoryDocumentSection />
       <StoryLimitedSection />
       <StoryWorkflowSection />
+      <StoryFaqSection />
     </div>
   );
 }

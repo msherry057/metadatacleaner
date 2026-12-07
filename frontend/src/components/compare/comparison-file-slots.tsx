@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  useEffect,
   useRef,
   useState,
   type ChangeEvent,
@@ -10,7 +9,6 @@ import {
 import type { DocxFileInfo } from "@/lib/docx-types";
 import {
   extractBasicFileInfo,
-  isBrowserPreviewableImage,
   isDocxFile,
   isPdfFile,
   validateUploadFile,
@@ -18,9 +16,9 @@ import {
 import type { InspectedFileInfo } from "@/lib/inspect-types";
 import type { PdfFileInfo } from "@/lib/pdf-types";
 import { DropzoneArtwork } from "@/components/workspace/dropzone-artwork";
+import { FilePreviewTile } from "@/components/workspace/file-preview-tile";
 import { CompareIcon, UploadIcon } from "@/components/ui/icons";
 import { Spinner } from "@/components/ui/spinner";
-import { StatusBadge } from "@/components/ui/status-badge";
 import { useWorkspaceFile } from "@/components/workspace/workspace-file-context";
 
 const ACCEPT_COMPARE_FILES =
@@ -36,23 +34,21 @@ function getCompareFileKind(file: File): "docx" | "pdf" | "image" {
   return "image";
 }
 
-interface LocalPreviewState {
+interface MeasuredDimensionsState {
   file: File;
-  url: string;
-  failed: boolean;
-  naturalWidth?: number;
-  naturalHeight?: number;
+  naturalWidth: number;
+  naturalHeight: number;
 }
 
 function formatDimensionsText(
   backendFile: InspectedFileInfo | undefined,
-  preview: LocalPreviewState | null
+  measured: MeasuredDimensionsState | null
 ): string | null {
   if (backendFile?.width != null && backendFile?.height != null) {
     return `${backendFile.width} × ${backendFile.height}`;
   }
-  if (preview?.naturalWidth && preview?.naturalHeight) {
-    return `${preview.naturalWidth} × ${preview.naturalHeight}`;
+  if (measured?.naturalWidth && measured?.naturalHeight) {
+    return `${measured.naturalWidth} × ${measured.naturalHeight}`;
   }
   return null;
 }
@@ -91,42 +87,14 @@ function ComparisonSlotCard({
     kind: "info" | "error";
     text: string;
   } | null>(null);
-  const [previewState, setPreviewState] = useState<LocalPreviewState | null>(
-    null
-  );
+  const [measuredDims, setMeasuredDims] =
+    useState<MeasuredDimensionsState | null>(null);
 
   const fileInfo = file ? extractBasicFileInfo(file) : null;
-  const canPreviewInBrowser = file ? isBrowserPreviewableImage(file) : false;
+  const activeMeasured =
+    file && measuredDims?.file === file ? measuredDims : null;
 
-  useEffect(() => {
-    if (!file || !canPreviewInBrowser) {
-      return;
-    }
-
-    let cancelled = false;
-    const objectUrl = URL.createObjectURL(file);
-
-    Promise.resolve().then(() => {
-      if (!cancelled) {
-        setPreviewState({ file, url: objectUrl, failed: false });
-      }
-    });
-
-    return () => {
-      cancelled = true;
-      URL.revokeObjectURL(objectUrl);
-    };
-  }, [file, canPreviewInBrowser]);
-
-  const activePreview =
-    file && canPreviewInBrowser && previewState?.file === file
-      ? previewState
-      : null;
-
-  const activePreviewUrl =
-    activePreview && !activePreview.failed ? activePreview.url : null;
-
-  const dimensionsText = formatDimensionsText(backendFileInfo, activePreview);
+  const dimensionsText = formatDimensionsText(backendFileInfo, activeMeasured);
   const formatLabel =
     backendFileInfo?.detected_format ??
     (fileInfo && fileInfo.extension !== "None"
@@ -246,8 +214,14 @@ function ComparisonSlotCard({
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--mrl-border)] pb-2.5">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <span className="inline-flex h-5 items-center rounded border border-[var(--mrl-border)] bg-[var(--mrl-surface-subtle)] px-1.5 font-mono text-[11px] font-semibold text-[var(--mrl-ink-secondary)]">
-              {slotId === "file_a" ? "A" : "B"}
+            <span
+              className={`inline-flex h-5 items-center rounded-[5px] border px-2 font-mono text-[11px] font-semibold ${
+                slotId === "file_a"
+                  ? "border-blue-500/30 bg-blue-500/12 text-blue-700 dark:border-blue-400/35 dark:bg-blue-500/18 dark:text-blue-300"
+                  : "border-emerald-500/30 bg-emerald-500/12 text-emerald-700 dark:border-emerald-400/35 dark:bg-emerald-500/18 dark:text-emerald-300"
+              }`}
+            >
+              {slotId === "file_a" ? "File A" : "File B"}
             </span>
             <h3 className="text-sm font-semibold text-[var(--mrl-ink)]">
               {slotLabel}
@@ -255,52 +229,44 @@ function ComparisonSlotCard({
           </div>
           <p className="mt-0.5 text-[11px] text-[var(--mrl-ink-secondary)]">{slotRole}</p>
         </div>
-
-        <StatusBadge
-          variant={hasError ? "offline" : file ? "available" : "planned"}
-          label={hasError ? "Validation Error" : file ? "Ready" : "Empty"}
-          showDot
-        />
       </div>
 
       {!fileInfo ? (
         <div
-          onClick={openPicker}
           onDragEnter={handleDragEnter}
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
-          className={`group mt-3 flex flex-1 cursor-pointer flex-col items-center justify-center rounded-[10px] border-[1.5px] border-dashed px-4 py-8 text-center transition-all duration-200 ${
+          className={`group mt-3 flex flex-1 flex-col justify-between gap-4 rounded-[10px] border-[1.5px] border-dashed p-5 text-left transition-all duration-200 ${
             isDragging
               ? "border-[var(--mrl-accent)] bg-[var(--mrl-accent-soft)]"
-              : "border-[var(--mrl-border-strong)] bg-[var(--mrl-bg)] hover:border-[var(--mrl-accent)] hover:bg-[var(--mrl-surface-subtle)]"
+              : "border-[var(--mrl-border-strong)] bg-[var(--mrl-bg)] hover:border-[var(--mrl-accent)]"
           }`}
         >
-          <DropzoneArtwork dragging={isDragging} busy={disabled} compact />
+          <div className="flex items-start gap-4">
+            <DropzoneArtwork dragging={isDragging} busy={disabled} compact />
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-[var(--mrl-ink)]">
+                {isDragging ? `Drop into ${slotLabel}` : `Drop ${slotLabel} here`}
+              </p>
+              <p className="mt-0.5 text-xs text-[var(--mrl-ink-secondary)]">
+                {isDragging
+                  ? "Drop now to preview"
+                  : "Maximum 10 MB per file"}
+              </p>
+              <button
+                type="button"
+                disabled={disabled}
+                onClick={openPicker}
+                className="mrl-btn-secondary mt-3 min-h-9 px-4 py-1.5 text-xs"
+              >
+                <UploadIcon className="h-3.5 w-3.5" />
+                <span>Choose {slotLabel}</span>
+              </button>
+            </div>
+          </div>
 
-          <p className="mt-3 text-[13px] font-medium text-[var(--mrl-ink)]">
-            {isDragging ? `Release for ${slotLabel}` : `Drop ${slotLabel} here`}
-          </p>
-          <p className="mt-1 text-[11px] text-[var(--mrl-ink-secondary)]">
-            {isDragging
-              ? "Ready to validate local file"
-              : "or choose from your device (max 10 MB)"}
-          </p>
-
-          <button
-            type="button"
-            disabled={disabled}
-            onClick={(e) => {
-              e.stopPropagation();
-              openPicker();
-            }}
-            className="mrl-btn-secondary mt-4 min-h-9 px-4 py-1.5 text-xs"
-          >
-            <UploadIcon className="h-3.5 w-3.5" />
-            <span>Choose {slotLabel}</span>
-          </button>
-
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-1">
+          <div className="flex flex-wrap items-center gap-1 border-t border-[var(--mrl-border)] pt-3">
             {["JPEG", "PNG", "WebP", "PDF", "DOCX"].map((tag) => (
               <span key={tag} className="mrl-chip">
                 {tag}
@@ -312,43 +278,20 @@ function ComparisonSlotCard({
         <div className="mrl-panel-reveal mt-3 flex flex-1 flex-col justify-between gap-3">
           <div className="flex min-w-0 items-start gap-3">
             <div className="shrink-0">
-              {activePreviewUrl ? (
-                <div className="flex h-16 w-20 items-center justify-center overflow-hidden rounded border border-[var(--mrl-border-strong)] bg-[var(--mrl-surface-subtle)] p-1">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={activePreviewUrl}
-                    alt={`Local preview of ${fileInfo.name}`}
-                    onLoad={(event) => {
-                      const img = event.currentTarget;
-                      setPreviewState((prev) =>
-                        prev && prev.file === file
-                          ? {
-                              ...prev,
-                              naturalWidth: img.naturalWidth,
-                              naturalHeight: img.naturalHeight,
-                            }
-                          : prev
-                      );
-                    }}
-                    onError={() =>
-                      setPreviewState((prev) =>
-                        prev && prev.file === file
-                          ? { ...prev, failed: true }
-                          : prev
-                      )
-                    }
-                    className="max-h-full max-w-full object-contain"
-                  />
-                </div>
-              ) : (
-                <div className="flex h-16 w-20 flex-col items-center justify-center rounded border border-[var(--mrl-border)] bg-[var(--mrl-surface-muted)] px-1.5 text-center">
-                  <span className="font-mono text-[10px] font-semibold text-[var(--mrl-ink-secondary)]">
-                    {formatLabel}
-                  </span>
-                  <span className="mt-0.5 text-[10px] text-[var(--mrl-ink-secondary)]">
-                    No preview
-                  </span>
-                </div>
+              {file && (
+                <FilePreviewTile
+                  compact
+                  file={file}
+                  fileName={fileInfo.name}
+                  fallbackLabel={formatLabel}
+                  onImageDimensions={(naturalWidth, naturalHeight) =>
+                    setMeasuredDims({
+                      file,
+                      naturalWidth,
+                      naturalHeight,
+                    })
+                  }
+                />
               )}
             </div>
 
@@ -402,7 +345,7 @@ function ComparisonSlotCard({
               type="button"
               onClick={openPicker}
               disabled={disabled}
-              className="mrl-btn-secondary min-h-8 px-2.5 py-1 text-xs"
+              className="mrl-btn-forest min-h-8 px-3 py-1 text-xs"
             >
               Replace
             </button>
@@ -505,35 +448,9 @@ export function ComparisonFileSlots({
 
   return (
     <section
-      aria-labelledby="compare-selection-heading"
+      aria-label="Select files to compare"
       className="mrl-panel overflow-hidden"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--mrl-border)] px-5 py-3.5">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="inline-flex h-5 items-center rounded border border-[var(--mrl-border-strong)] bg-[var(--mrl-surface-subtle)] px-1.5 font-mono text-[11px] font-semibold text-[var(--mrl-ink)]">
-              01
-            </span>
-            <h2
-              id="compare-selection-heading"
-              className="text-sm font-semibold text-[var(--mrl-ink)]"
-            >
-              Select Files to Compare
-            </h2>
-          </div>
-          <p className="mt-0.5 text-xs text-[var(--mrl-ink-secondary)]">
-            Choose two images, two PDFs, or two Word (.docx) files (File A vs.
-            File B). Original local files remain untouched.
-          </p>
-        </div>
-
-        <StatusBadge
-          variant={fileA && fileB ? "available" : "planned"}
-          label={fileA && fileB ? "2 Files Ready" : "Select 2 Files"}
-          showDot
-        />
-      </div>
-
       <div className="space-y-4 p-4 sm:p-5">
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <ComparisonSlotCard

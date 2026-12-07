@@ -81,7 +81,7 @@ export function SiteHeader({
     const el = indicatorRef.current;
     if (!el) return;
     el.style.width = `${Math.max(0, width)}px`;
-    el.style.transform = `translate3d(${left}px, 0, 0)`;
+    el.style.transform = `translate3d(${left}px, 0, 0) scaleX(${visible ? 1 : 0})`;
     el.style.opacity = visible ? "1" : "0";
   }, []);
 
@@ -211,7 +211,7 @@ export function SiteHeader({
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-[var(--mrl-border)] bg-[var(--mrl-surface-glass)] backdrop-blur-md supports-[backdrop-filter]:bg-[var(--mrl-surface-glass)]">
+      <header className="sticky top-0 z-40 border-b border-[var(--mrl-border)]/75 bg-[var(--mrl-surface-glass)] backdrop-blur-xl backdrop-saturate-150 supports-[backdrop-filter]:bg-[var(--mrl-surface-glass)] shadow-[0_1px_16px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_18px_rgba(0,0,0,0.45)]">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <Link
             href="/"
@@ -260,8 +260,8 @@ export function SiteHeader({
               ref={indicatorRef}
               aria-hidden="true"
               data-testid="nav-active-indicator"
-              style={{ width: 0, opacity: 0 }}
-              className="pointer-events-none absolute bottom-0.5 left-0 h-[2px] bg-[var(--mrl-accent)] will-change-[transform,width]"
+              style={{ width: 0, opacity: 0, transformOrigin: "left center" }}
+              className="pointer-events-none absolute bottom-0.5 left-0 h-[2px] rounded-full bg-[var(--mrl-accent)] transition-[opacity,transform] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[transform,width,opacity]"
             />
           </nav>
 
@@ -304,56 +304,72 @@ export function SiteHeader({
           <div className="mrl-drawer-enter relative z-10 ml-auto flex h-full w-full max-w-xs flex-col border-l border-[var(--mrl-border)] bg-[var(--mrl-surface)]">
             <nav
               aria-label="Mobile navigation"
-              className="flex-1 space-y-0.5 overflow-y-auto px-3 py-4"
+              className="flex-1 overflow-y-auto px-5 py-4"
             >
-              {PUBLIC_PRIMARY_NAV.map((item, idx) => {
-                const active = activeHref === item.href;
-                return (
-                  <Link
-                    key={item.href}
-                    ref={idx === 0 ? firstMobileLinkRef : undefined}
-                    href={item.href}
-                    onClick={onCloseMobileMenu}
-                    aria-current={active ? "page" : undefined}
-                    className={`flex items-center justify-between border-l-2 px-3 py-2.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mrl-accent)] ${
-                      active
-                        ? "border-[var(--mrl-accent)] bg-[var(--mrl-accent-soft)] font-medium text-[var(--mrl-accent)]"
-                        : "border-transparent text-[var(--mrl-ink)] hover:bg-[var(--mrl-surface-subtle)]"
-                    }`}
-                  >
-                    <span>{item.label}</span>
-                  </Link>
-                );
-              })}
-
-              <div className="mt-4 border-t border-[var(--mrl-border)] pt-4">
-                <p className="mrl-section-kicker px-3 pb-2">Information</p>
-                {MOBILE_DRAWER_RESOURCE_LINKS.map((item) => {
-                  const active =
-                    pathname === item.href ||
-                    pathname.startsWith(`${item.href}/`);
+              <div className="divide-y divide-[var(--mrl-border)]/70">
+                {PUBLIC_PRIMARY_NAV.map((item, idx) => {
+                  const active = activeHref === item.href;
                   return (
                     <Link
                       key={item.href}
+                      ref={idx === 0 ? firstMobileLinkRef : undefined}
                       href={item.href}
                       onClick={onCloseMobileMenu}
                       aria-current={active ? "page" : undefined}
-                      className={`flex items-center justify-between border-l-2 px-3 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mrl-accent)] ${
+                      className={`flex items-center justify-between py-3 text-[15px] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mrl-accent)] ${
                         active
-                          ? "border-[var(--mrl-accent)] bg-[var(--mrl-accent-soft)] font-medium text-[var(--mrl-accent)]"
-                          : "border-transparent text-[var(--mrl-ink-secondary)] hover:bg-[var(--mrl-surface-subtle)] hover:text-[var(--mrl-ink)]"
+                          ? "font-semibold text-[var(--mrl-accent)]"
+                          : "font-normal text-[var(--mrl-ink)] hover:text-[var(--mrl-accent)]"
                       }`}
                     >
                       <span>{item.label}</span>
+                      {active && (
+                        <span
+                          aria-hidden="true"
+                          className="h-1.5 w-1.5 rounded-full bg-[var(--mrl-accent)]"
+                        />
+                      )}
                     </Link>
                   );
                 })}
               </div>
+
+              <div className="mt-5 border-t border-[var(--mrl-border)] pt-4">
+                <p className="mrl-section-kicker pb-2">Information</p>
+                <div className="divide-y divide-[var(--mrl-border)]/60">
+                  {MOBILE_DRAWER_RESOURCE_LINKS.map((item) => {
+                    const active =
+                      pathname === item.href ||
+                      pathname.startsWith(`${item.href}/`);
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        onClick={onCloseMobileMenu}
+                        aria-current={active ? "page" : undefined}
+                        className={`flex items-center justify-between py-2.5 text-sm transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mrl-accent)] ${
+                          active
+                            ? "font-medium text-[var(--mrl-accent)]"
+                            : "text-[var(--mrl-ink-secondary)] hover:text-[var(--mrl-ink)]"
+                        }`}
+                      >
+                        <span>{item.label}</span>
+                        {active && (
+                          <span
+                            aria-hidden="true"
+                            className="h-1.5 w-1.5 rounded-full bg-[var(--mrl-accent)]"
+                          />
+                        )}
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
             </nav>
 
-            <div className="space-y-3 border-t border-[var(--mrl-border)] bg-[var(--mrl-surface-subtle)] p-4">
+            <div className="space-y-3 border-t border-[var(--mrl-border)] px-5 py-4">
               {fileInfo && (
-                <div className="rounded-[4px] border border-[var(--mrl-border)] bg-[var(--mrl-surface)] px-3 py-2">
+                <div className="border-b border-[var(--mrl-border)]/70 pb-3">
                   <p className="mrl-section-kicker">Staged file</p>
                   <p className="mt-0.5 truncate text-xs font-medium text-[var(--mrl-ink)]">
                     {fileInfo.name}

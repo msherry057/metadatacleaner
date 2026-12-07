@@ -15,6 +15,12 @@ import { getDocxCleanErrorHeading } from "@/lib/docx-format";
 import { getPdfCleanErrorHeading } from "@/lib/pdf-format";
 import { LoadingSkeleton } from "@/components/ui/loading-skeleton";
 import { Spinner } from "@/components/ui/spinner";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { FileDropzone } from "@/components/workspace/file-dropzone";
 import { useWorkspaceFile } from "@/components/workspace/workspace-file-context";
 import { DocxCleanerResults } from "@/components/cleaner/docx-cleaner-results";
@@ -104,6 +110,7 @@ export function ImageCleanerView() {
     useState(false);
 
   const [isCleaning, setIsCleaning] = useState(false);
+  const [optionsModalOpen, setOptionsModalOpen] = useState(false);
   const [isCheckingDocxSignatures, setIsCheckingDocxSignatures] =
     useState(false);
   const [errorState, setErrorState] = useState<CleaningErrorState | null>(null);
@@ -324,47 +331,11 @@ export function ImageCleanerView() {
     <div className="mrl-animate-enter space-y-6">
       <section className="mrl-page-header flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-2xl">
-          <p className="mrl-section-kicker">Metadata Sanitization</p>
+          <p className="mrl-section-kicker">Clean Files</p>
           <h1 className="mrl-display mt-1.5 text-3xl tracking-[-0.02em] text-[var(--mrl-ink)] sm:text-4xl">
             Metadata Cleaner
           </h1>
         </div>
-
-        <ol
-          aria-label="Cleaning workflow progress"
-          className="flex flex-wrap items-center gap-2 rounded-sm border border-[var(--mrl-border)] bg-[var(--mrl-surface)] px-3 py-2 text-[11px] font-medium"
-        >
-          {(
-            [
-              ["01", "Source", Boolean(stagedFile)],
-              ["02", "Options", Boolean(stagedFile)],
-              ["03", "Output", hasResults],
-              ["04", "Verified", hasResults],
-            ] as const
-          ).map(([num, label, highlighted], index) => (
-            <li key={num} className="flex items-center gap-1.5">
-              <span
-                className={`inline-flex items-center gap-1.5 tabular-nums ${
-                  highlighted ? "font-medium text-[var(--mrl-ink)]" : "text-[var(--mrl-ink-secondary)]"
-                }`}
-              >
-                <span
-                  aria-hidden="true"
-                  className={`h-1.5 w-1.5 rounded-full ${
-                    highlighted ? "bg-[var(--mrl-ink)]" : "bg-[var(--mrl-surface-muted)]"
-                  }`}
-                />
-                <span>{num}</span>
-                <span>{label}</span>
-              </span>
-              {index < 3 && (
-                <span aria-hidden="true" className="text-[var(--mrl-border-strong)]">
-                  /
-                </span>
-              )}
-            </li>
-          ))}
-        </ol>
       </section>
 
       <FileDropzone
@@ -405,97 +376,26 @@ export function ImageCleanerView() {
       />
 
       <section
-        aria-labelledby="cleaning-policy-heading"
-        className="mrl-panel overflow-hidden"
+        aria-label="Cleaning options"
+        className="mrl-panel p-5"
       >
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--mrl-border)] px-5 py-3.5">
-          <div className="flex items-start gap-2.5">
-            <span className="mt-0.5 inline-flex h-5 shrink-0 items-center rounded-sm border border-[var(--mrl-border-strong)] bg-[var(--mrl-surface-subtle)] px-1.5 text-[11px] font-medium tabular-nums text-[var(--mrl-ink)]">
-              02
-            </span>
-            <div>
-              <h2
-                id="cleaning-policy-heading"
-                className="text-sm font-medium text-[var(--mrl-ink)]"
-              >
-                {isDocx
-                  ? "DOCX Cleaning Options"
-                  : isPdf
-                    ? "PDF Cleaning Options"
-                    : "Cleaning Options"}
-              </h2>
-            </div>
-          </div>
-
-          <span className="rounded-sm border border-[var(--mrl-border)] bg-[var(--mrl-surface-subtle)] px-2 py-0.5 text-[11px] text-[var(--mrl-ink-secondary)]">
-            {isDocx
-              ? knownSignedDocx
-                ? "Signed DOCX · Confirmation Required"
-                : isCheckingDocxSignatures
-                  ? "Checking DOCX signatures..."
-                  : "CustomXML/Comments/Embeddings: Preserve (default)"
-              : isPdf
-                ? removeAttachments
-                  ? "Attachments: Remove"
-                  : "Attachments: Preserve (default)"
-                : preserveIcc
-                  ? "ICC: Preserve (default)"
-                  : "ICC: Remove"}
-          </span>
-        </div>
-
-        <div className="space-y-4 p-5">
-          {!stagedFile && (
-            <div className="rounded-md border border-[var(--mrl-border)] bg-[var(--mrl-surface-subtle)] px-3.5 py-2.5 text-xs text-[var(--mrl-ink-secondary)]">
-              Stage a <span className="font-mono font-medium text-[var(--mrl-ink)]">JPEG, PNG, WebP, PDF, or DOCX</span> file in Step 01 above to unlock format-specific cleaning options.
-            </div>
-          )}
+        <div className="space-y-4">
           {isDocx ? (
             <div className="space-y-3">
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="flex flex-wrap gap-3">
                 {(
                   [
-                    [
-                      "docx-remove-core",
-                      "Core Properties (core.xml)",
-                      "Clears Creator, Last Modified By, Title, Subject, Keywords, Description, dates, and revision.",
-                      removeCoreProperties,
-                      setRemoveCoreProperties,
-                    ],
-                    [
-                      "docx-remove-app",
-                      "App Properties (app.xml)",
-                      "Clears Company, Manager, Template, Hyperlink Base, and editing time while leaving neutral stats empty.",
-                      removeAppProperties,
-                      setRemoveAppProperties,
-                    ],
-                    [
-                      "docx-remove-custom",
-                      "Custom Properties (custom.xml)",
-                      "Removes user-defined property bags and custom metadata key-value pairs.",
-                      removeCustomProperties,
-                      setRemoveCustomProperties,
-                    ],
-                    [
-                      "docx-remove-thumbnail",
-                      "Embedded Package Thumbnail",
-                      "Removes docProps/thumbnail.* preview images generated when saving the document.",
-                      removeThumbnail,
-                      setRemoveThumbnail,
-                    ],
-                    [
-                      "docx-strip-rsids",
-                      "Session Revision IDs (RSIDs)",
-                      "Strips w:rsid* attributes and word/settings.xml RSID tables linking edits to editing sessions.",
-                      stripRsids,
-                      setStripRsids,
-                    ],
+                    ["docx-remove-core", "Core properties", removeCoreProperties, setRemoveCoreProperties],
+                    ["docx-remove-app", "App properties", removeAppProperties, setRemoveAppProperties],
+                    ["docx-remove-custom", "Custom properties", removeCustomProperties, setRemoveCustomProperties],
+                    ["docx-remove-thumbnail", "Thumbnail", removeThumbnail, setRemoveThumbnail],
+                    ["docx-strip-rsids", "Revision IDs", stripRsids, setStripRsids],
                   ] as const
-                ).map(([id, title, desc, checked, setter]) => (
+                ).map(([id, title, checked, setter]) => (
                   <label
                     key={id}
                     htmlFor={id}
-                    className="flex cursor-pointer items-start gap-2.5 rounded-md border border-[var(--mrl-border)] bg-[var(--mrl-surface-muted)]/55 p-3 text-xs hover:border-[var(--mrl-border-strong)]"
+                    className="inline-flex cursor-pointer items-center gap-2 rounded-[8px] border border-[var(--mrl-border)] bg-[var(--mrl-surface-subtle)]/60 px-3 py-2 text-sm text-[var(--mrl-ink)] hover:border-[var(--mrl-border-strong)]"
                   >
                     <input
                       id={id}
@@ -503,104 +403,17 @@ export function ImageCleanerView() {
                       checked={checked}
                       disabled={isCleaning}
                       onChange={(e) => setter(e.target.checked)}
-                      className="mt-0.5 h-4 w-4 rounded border-[var(--mrl-border-strong)] text-[var(--mrl-ink)] accent-[var(--mrl-accent)]"
+                      className="h-4 w-4 rounded border-[var(--mrl-border-strong)] accent-[var(--mrl-accent)]"
                     />
-                    <span>
-                      <span className="block font-semibold text-[var(--mrl-ink)]">
-                        {title}
-                      </span>
-                      <span className="mt-0.5 block leading-4 text-[var(--mrl-ink-secondary)]">
-                        {desc}
-                      </span>
-                    </span>
+                    <span className="font-medium">{title}</span>
                   </label>
                 ))}
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-2">
-                {(
-                  [
-                    [
-                      "docx-remove-custom-xml",
-                      "Remove customXml parts",
-                      "Preserved by default. Word templates and enterprise workflows may bind content controls to customXml data; removing them can break data-bound fields.",
-                      removeCustomXml,
-                      setRemoveCustomXml,
-                    ],
-                    [
-                      "docx-remove-comments",
-                      "Remove review comments",
-                      "Preserved by default so discussion history stays intact. Checking this permanently deletes word/comments.xml and comment markers in document body.",
-                      removeComments,
-                      setRemoveComments,
-                    ],
-                    [
-                      "docx-anonymize-revisions",
-                      "Anonymize tracked revision authors/dates",
-                      "Preserved by default. Scrubs w:author and w:date attributes on w:ins/w:del tracked changes without accepting or rejecting edits.",
-                      anonymizeRevisionMetadata,
-                      setAnonymizeRevisionMetadata,
-                    ],
-                    [
-                      "docx-remove-embeddings",
-                      "Remove embedded OLE / chart objects",
-                      "Preserved by default. Checking this permanently strips word/embeddings/ payloads (embedded spreadsheets, OLE binaries) which may otherwise retain internal metadata.",
-                      removeEmbeddings,
-                      setRemoveEmbeddings,
-                    ],
-                  ] as const
-                ).map(([id, title, desc, checked, setter]) => (
-                  <label
-                    key={id}
-                    htmlFor={id}
-                    className="flex cursor-pointer items-start gap-2.5 rounded-md border border-[var(--mrl-border)] bg-[var(--mrl-surface)] p-3.5 text-xs hover:border-[var(--mrl-border-strong)]"
-                  >
-                    <input
-                      id={id}
-                      type="checkbox"
-                      checked={checked}
-                      disabled={isCleaning}
-                      onChange={(e) => setter(e.target.checked)}
-                      className="mt-0.5 h-4 w-4 rounded border-[var(--mrl-border-strong)] text-[var(--mrl-ink)] accent-[var(--mrl-accent)]"
-                    />
-                    <span className="flex-1">
-                      <span className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-semibold text-[var(--mrl-ink)]">
-                          {title}
-                        </span>
-                        <span className="rounded border border-[var(--mrl-border)] bg-[var(--mrl-bg)] px-1.5 py-0.5 text-[10px] text-[var(--mrl-ink-secondary)]">
-                          Preserved by default
-                        </span>
-                      </span>
-                      <span className="mt-1 block leading-4 text-[var(--mrl-ink-secondary)]">
-                        {desc}
-                      </span>
-                    </span>
-                  </label>
-                ))}
-              </div>
-
-              <div
-                className={`rounded-md border p-3.5 text-xs ${
-                  knownSignedDocx
-                    ? "border-[var(--mrl-border-strong)] bg-[var(--mrl-surface-subtle)] text-[var(--mrl-ink)]"
-                    : "border-[var(--mrl-border)] bg-[var(--mrl-surface-muted)]/50 text-[var(--mrl-ink-secondary)]"
-                }`}
-              >
-                <p className="font-semibold">
-                  {knownSignedDocx
-                    ? `XML Digital Signatures Detected (${docxSignatureCount || "1+"} part(s) in _xmlsignatures/)`
-                    : "Digital Signature Safeguard"}
-                </p>
-                <p className="mt-1 leading-5">
-                  {knownSignedDocx
-                    ? "Reconstructing this signed DOCX invalidates existing XML digital signatures and strips _xmlsignatures/ parts. Cleaning cannot be submitted until you confirm signature invalidation below."
-                    : "If a DOCX contains XML digital signatures, reconstructing its package invalidates cryptographic signatures and strips stale _xmlsignatures/ parts."}
-                </p>
-
+              {(knownSignedDocx || isCheckingDocxSignatures) && (
                 <label
                   htmlFor="docx-ack-signature"
-                  className="mt-2.5 flex cursor-pointer items-start gap-2.5 rounded border border-[var(--mrl-border-strong)] bg-[var(--mrl-surface-glass)] p-2.5"
+                  className="flex cursor-pointer items-center gap-2.5 rounded-[8px] border border-[var(--mrl-border-strong)] bg-[var(--mrl-surface-subtle)] px-3.5 py-2.5 text-sm"
                 >
                   <input
                     id="docx-ack-signature"
@@ -610,60 +423,32 @@ export function ImageCleanerView() {
                     onChange={(e) =>
                       setAcknowledgeSignatureInvalidation(e.target.checked)
                     }
-                    className="mt-0.5 h-4 w-4 rounded border-[var(--mrl-border-strong)] text-[var(--mrl-ink)] accent-[var(--mrl-accent)]"
+                    className="h-4 w-4 rounded border-[var(--mrl-border-strong)] accent-[var(--mrl-accent)]"
                   />
-                  <span>
-                    <span className="font-semibold text-[var(--mrl-ink)]">
-                      Acknowledge signature invalidation
-                    </span>{" "}
-                    <span className="text-[var(--mrl-ink-secondary)]">
-                      - I understand that if this DOCX contains XML digital
-                      signatures, package reconstruction will invalidate them
-                      and strip stale signature parts.
-                    </span>
+                  <span className="font-medium text-[var(--mrl-ink)]">
+                    {isCheckingDocxSignatures
+                      ? "Checking document signatures..."
+                      : `Confirm signature removal (${docxSignatureCount || "1+"})`}
                   </span>
                 </label>
-              </div>
+              )}
             </div>
           ) : isPdf ? (
             <div className="space-y-3">
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="flex flex-wrap gap-3">
                 {(
                   [
-                    [
-                      "pdf-remove-docinfo",
-                      "Document Information (/Info)",
-                      "Clears Title, Author, Subject, Keywords, Creator, Producer, dates, and custom /Info fields.",
-                      removeDocInfo,
-                      setRemoveDocInfo,
-                    ],
-                    [
-                      "pdf-remove-xmp",
-                      "Catalog XMP Metadata",
-                      "Removes top-level /Root/Metadata XMP XML packets.",
-                      removeXmp,
-                      setRemoveXmp,
-                    ],
-                    [
-                      "pdf-remove-extra-xmp",
-                      "Additional /Metadata Streams",
-                      "Clears XMP metadata streams embedded inside pages, fonts, and Form/Image XObjects.",
-                      removeAdditionalMetadataStreams,
-                      setRemoveAdditionalMetadataStreams,
-                    ],
-                    [
-                      "pdf-remove-pieceinfo",
-                      "Application /PieceInfo",
-                      "Strips vendor-private Illustrator/InDesign/Photoshop /PieceInfo dictionaries.",
-                      removePieceInfo,
-                      setRemovePieceInfo,
-                    ],
+                    ["pdf-remove-docinfo", "Document Info", removeDocInfo, setRemoveDocInfo],
+                    ["pdf-remove-xmp", "XMP Metadata", removeXmp, setRemoveXmp],
+                    ["pdf-remove-extra-xmp", "Page Metadata Streams", removeAdditionalMetadataStreams, setRemoveAdditionalMetadataStreams],
+                    ["pdf-remove-pieceinfo", "App Private Data", removePieceInfo, setRemovePieceInfo],
+                    ["pdf-remove-attachments", "Remove Attachments", removeAttachments, setRemoveAttachments],
                   ] as const
-                ).map(([id, title, desc, checked, setter]) => (
+                ).map(([id, title, checked, setter]) => (
                   <label
                     key={id}
                     htmlFor={id}
-                    className="flex cursor-pointer items-start gap-2.5 rounded-md border border-[var(--mrl-border)] bg-[var(--mrl-surface-muted)]/55 p-3 text-xs hover:border-[var(--mrl-border-strong)]"
+                    className="inline-flex cursor-pointer items-center gap-2 rounded-[8px] border border-[var(--mrl-border)] bg-[var(--mrl-surface-subtle)]/60 px-3 py-2 text-sm text-[var(--mrl-ink)] hover:border-[var(--mrl-border-strong)]"
                   >
                     <input
                       id={id}
@@ -671,69 +456,17 @@ export function ImageCleanerView() {
                       checked={checked}
                       disabled={isCleaning}
                       onChange={(e) => setter(e.target.checked)}
-                      className="mt-0.5 h-4 w-4 rounded border-[var(--mrl-border-strong)] text-[var(--mrl-ink)] accent-[var(--mrl-accent)]"
+                      className="h-4 w-4 rounded border-[var(--mrl-border-strong)] accent-[var(--mrl-accent)]"
                     />
-                    <span>
-                      <span className="block font-semibold text-[var(--mrl-ink)]">
-                        {title}
-                      </span>
-                      <span className="mt-0.5 block leading-4 text-[var(--mrl-ink-secondary)]">
-                        {desc}
-                      </span>
-                    </span>
+                    <span className="font-medium">{title}</span>
                   </label>
                 ))}
               </div>
 
-              <label
-                htmlFor="pdf-remove-attachments"
-                className="flex cursor-pointer items-start gap-2.5 rounded-md border border-[var(--mrl-border)] bg-[var(--mrl-surface)] p-3.5 text-xs hover:border-[var(--mrl-border-strong)]"
-              >
-                <input
-                  id="pdf-remove-attachments"
-                  type="checkbox"
-                  checked={removeAttachments}
-                  disabled={isCleaning}
-                  onChange={(e) => setRemoveAttachments(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 rounded border-[var(--mrl-border-strong)] text-[var(--mrl-ink)] accent-[var(--mrl-accent)]"
-                />
-                <span className="flex-1">
-                  <span className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-semibold text-[var(--mrl-ink)]">
-                      Remove embedded file attachments
-                    </span>
-                    <span className="rounded border border-[var(--mrl-border)] bg-[var(--mrl-bg)] px-1.5 py-0.5 text-[10px] text-[var(--mrl-ink-secondary)]">
-                      Preserved by default
-                    </span>
-                  </span>
-                  <span className="mt-1 block leading-4 text-[var(--mrl-ink-secondary)]">
-                    When unchecked (default), /Names/EmbeddedFiles and attached
-                    documents remain intact. Check only if you want attachments
-                    stripped from the cleaned PDF. Cleaning does not redact
-                    visible text or images on pages.
-                  </span>
-                </span>
-              </label>
-
-              <div
-                className={`rounded-md border p-3.5 text-xs ${
-                  knownSignedPdf
-                    ? "border-[var(--mrl-border-strong)] bg-[var(--mrl-surface-subtle)] text-[var(--mrl-ink)]"
-                    : "border-[var(--mrl-border-strong)] bg-[var(--mrl-surface-subtle)] text-[var(--mrl-ink)]"
-                }`}
-              >
-                <p className="font-semibold">
-                  Digital Signature Safeguard (Non-Incremental Rewrite)
-                </p>
-                <p className="mt-1 leading-5">
-                  Rewriting a digitally signed PDF alters object streams and
-                  byte ranges, permanently invalidating any existing PDF digital
-                  signatures. Password-protected or encrypted PDFs cannot be
-                  cleaned without external decryption.
-                </p>
+              {knownSignedPdf && (
                 <label
                   htmlFor="pdf-ack-signature"
-                  className="mt-2.5 flex cursor-pointer items-start gap-2.5 rounded border border-[var(--mrl-border-strong)] bg-[var(--mrl-surface-glass)] p-2.5"
+                  className="flex cursor-pointer items-center gap-2.5 rounded-[8px] border border-[var(--mrl-border-strong)] bg-[var(--mrl-surface-subtle)] px-3.5 py-2.5 text-sm"
                 >
                   <input
                     id="pdf-ack-signature"
@@ -743,25 +476,18 @@ export function ImageCleanerView() {
                     onChange={(e) =>
                       setAcknowledgeSignatureInvalidation(e.target.checked)
                     }
-                    className="mt-0.5 h-4 w-4 rounded border-[var(--mrl-border-strong)] text-[var(--mrl-ink)] accent-[var(--mrl-accent)]"
+                    className="h-4 w-4 rounded border-[var(--mrl-border-strong)] accent-[var(--mrl-accent)]"
                   />
-                  <span>
-                    <span className="font-semibold text-[var(--mrl-ink)]">
-                      Acknowledge signature invalidation
-                    </span>{" "}
-                    <span className="text-[var(--mrl-ink-secondary)]">
-                      - I understand that if this PDF contains digital
-                      signatures, cleaning will invalidate them and strip stale
-                      signature bindings.
-                    </span>
+                  <span className="font-medium text-[var(--mrl-ink)]">
+                    Confirm removing digital signatures
                   </span>
                 </label>
-              </div>
+              )}
             </div>
           ) : (
             <label
               htmlFor="preserve-icc-checkbox"
-              className="flex cursor-pointer items-start gap-3 rounded-md border border-[var(--mrl-border)] bg-[var(--mrl-surface-muted)]/60 p-4 transition-colors hover:border-[var(--mrl-border-strong)] hover:bg-[var(--mrl-surface-muted)]"
+              className="inline-flex cursor-pointer items-center gap-2.5 rounded-[8px] border border-[var(--mrl-border)] bg-[var(--mrl-surface-subtle)]/60 px-3.5 py-2.5 text-sm hover:border-[var(--mrl-border-strong)]"
             >
               <input
                 id="preserve-icc-checkbox"
@@ -769,58 +495,34 @@ export function ImageCleanerView() {
                 checked={preserveIcc}
                 disabled={isCleaning}
                 onChange={(event) => setPreserveIcc(event.target.checked)}
-                className="mt-0.5 h-4 w-4 rounded border-[var(--mrl-border-strong)] text-[var(--mrl-ink)] accent-[var(--mrl-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mrl-accent)] disabled:cursor-not-allowed"
+                className="h-4 w-4 rounded border-[var(--mrl-border-strong)] accent-[var(--mrl-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mrl-accent)] disabled:cursor-not-allowed"
               />
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-[13px] font-semibold text-[var(--mrl-ink)]">
-                      Preserve ICC color profile
-                    </span>
-                    <span className="rounded border border-[var(--mrl-border-strong)] bg-[var(--mrl-surface-subtle)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--mrl-ink)]">
-                      Default
-                    </span>
-                  </div>
-                  <span className="rounded border border-[var(--mrl-border)] bg-[var(--mrl-surface)] px-2 py-0.5 font-mono text-[11px] text-[var(--mrl-ink-secondary)]">
-                    {preserveIcc ? "Preserved" : "Removed"}
-                  </span>
-                </div>
-                <p className="mt-1.5 text-xs leading-5 text-[var(--mrl-ink-secondary)]">
-                  ICC profiles help preserve how colors appear across different
-                  displays and applications. They are preserved by default when
-                  present; uncheck this option if you want the embedded ICC
-                  profile removed along with all other metadata.
-                </p>
-              </div>
+              <span className="font-medium text-[var(--mrl-ink)]">
+                Keep ICC color profile
+              </span>
             </label>
           )}
 
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--mrl-border)] pt-4">
-            <p className="text-xs text-[var(--mrl-ink-secondary)]">
-              {stagedFile ? (
-                docxBlockedBySignature ? (
-                  <span className="font-medium text-[var(--mrl-ink)]">
-                    Signature acknowledgment is required above before cleaning{" "}
-                    <span className="font-mono">{stagedFile.name}</span>.
-                  </span>
-                ) : (
-                  <>
-                    Ready to clean{" "}
-                    <span className="font-mono font-medium text-[var(--mrl-ink)]">
-                      {stagedFile.name}
-                    </span>{" "}
-                    <span className="tabular-nums text-[var(--mrl-ink-secondary)]">
-                      ({formatFileSize(stagedFile.size)})
-                    </span>
-                    .
-                  </>
-                )
-              ) : (
-                "Select a file above to continue."
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setOptionsModalOpen(true)}
+                className="mrl-btn-secondary"
+              >
+                All Options
+              </button>
+              {stagedFile && (
+                <span className="text-sm text-[var(--mrl-ink-secondary)]">
+                  <span className="font-mono font-medium text-[var(--mrl-ink)]">
+                    {stagedFile.name}
+                  </span>{" "}
+                  ({formatFileSize(stagedFile.size)})
+                </span>
               )}
-            </p>
+            </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2.5">
               {isCleaning && (
                 <button
                   type="button"
@@ -834,11 +536,11 @@ export function ImageCleanerView() {
                 type="button"
                 onClick={() => void handleCleanImage()}
                 disabled={!stagedFile || isCleaning || docxBlockedBySignature}
-                className="mrl-btn-primary"
+                className="mrl-btn-accent"
               >
-                {isCleaning && <Spinner className="h-3.5 w-3.5" />}
+                {isCleaning && <Spinner className="h-4 w-4" />}
                 {isCleaning
-                  ? "Cleaning & Verifying..."
+                  ? "Cleaning..."
                   : isDocx
                     ? docxCleanResult
                       ? "Clean DOCX Again"
@@ -855,6 +557,113 @@ export function ImageCleanerView() {
           </div>
         </div>
       </section>
+
+      <Dialog open={optionsModalOpen} onOpenChange={setOptionsModalOpen}>
+        <DialogContent className="max-w-lg rounded-[12px]">
+          <DialogHeader>
+            <DialogTitle className="text-lg font-semibold">
+              {isDocx
+                ? "DOCX Cleaning Options"
+                : isPdf
+                  ? "PDF Cleaning Options"
+                  : "Image Cleaning Options"}
+            </DialogTitle>
+          </DialogHeader>
+
+          <div className="mt-4 space-y-2.5">
+            {isDocx ? (
+              <>
+                {(
+                  [
+                    ["modal-docx-core", "Core properties", removeCoreProperties, setRemoveCoreProperties],
+                    ["modal-docx-app", "App properties", removeAppProperties, setRemoveAppProperties],
+                    ["modal-docx-custom", "Custom properties", removeCustomProperties, setRemoveCustomProperties],
+                    ["modal-docx-thumb", "Thumbnail image", removeThumbnail, setRemoveThumbnail],
+                    ["modal-docx-rsid", "Session revision IDs", stripRsids, setStripRsids],
+                    ["modal-docx-customxml", "Remove custom XML", removeCustomXml, setRemoveCustomXml],
+                    ["modal-docx-comments", "Remove comments", removeComments, setRemoveComments],
+                    ["modal-docx-revisions", "Clear revision authors & dates", anonymizeRevisionMetadata, setAnonymizeRevisionMetadata],
+                    ["modal-docx-embeddings", "Remove embedded charts & files", removeEmbeddings, setRemoveEmbeddings],
+                    ["modal-docx-sig", "Confirm signature removal", acknowledgeSignatureInvalidation, setAcknowledgeSignatureInvalidation],
+                  ] as const
+                ).map(([id, label, checked, setter]) => (
+                  <label
+                    key={id}
+                    htmlFor={id}
+                    className="flex cursor-pointer items-center gap-3 rounded-[8px] border border-[var(--mrl-border)] px-3.5 py-2.5 text-sm hover:border-[var(--mrl-border-strong)]"
+                  >
+                    <input
+                      id={id}
+                      type="checkbox"
+                      checked={checked}
+                      disabled={isCleaning}
+                      onChange={(e) => setter(e.target.checked)}
+                      className="h-4 w-4 rounded border-[var(--mrl-border-strong)] accent-[var(--mrl-accent)]"
+                    />
+                    <span className="font-medium text-[var(--mrl-ink)]">{label}</span>
+                  </label>
+                ))}
+              </>
+            ) : isPdf ? (
+              <>
+                {(
+                  [
+                    ["modal-pdf-docinfo", "Clear Document Info (/Info)", removeDocInfo, setRemoveDocInfo],
+                    ["modal-pdf-xmp", "Remove XMP Metadata", removeXmp, setRemoveXmp],
+                    ["modal-pdf-extra", "Remove Page Metadata Streams", removeAdditionalMetadataStreams, setRemoveAdditionalMetadataStreams],
+                    ["modal-pdf-piece", "Remove App Private Data", removePieceInfo, setRemovePieceInfo],
+                    ["modal-pdf-att", "Remove Embedded Attachments", removeAttachments, setRemoveAttachments],
+                    ["modal-pdf-sig", "Confirm removing digital signatures", acknowledgeSignatureInvalidation, setAcknowledgeSignatureInvalidation],
+                  ] as const
+                ).map(([id, label, checked, setter]) => (
+                  <label
+                    key={id}
+                    htmlFor={id}
+                    className="flex cursor-pointer items-center gap-3 rounded-[8px] border border-[var(--mrl-border)] px-3.5 py-2.5 text-sm hover:border-[var(--mrl-border-strong)]"
+                  >
+                    <input
+                      id={id}
+                      type="checkbox"
+                      checked={checked}
+                      disabled={isCleaning}
+                      onChange={(e) => setter(e.target.checked)}
+                      className="h-4 w-4 rounded border-[var(--mrl-border-strong)] accent-[var(--mrl-accent)]"
+                    />
+                    <span className="font-medium text-[var(--mrl-ink)]">{label}</span>
+                  </label>
+                ))}
+              </>
+            ) : (
+              <label
+                htmlFor="modal-img-icc"
+                className="flex cursor-pointer items-center gap-3 rounded-[8px] border border-[var(--mrl-border)] px-3.5 py-2.5 text-sm hover:border-[var(--mrl-border-strong)]"
+              >
+                <input
+                  id="modal-img-icc"
+                  type="checkbox"
+                  checked={preserveIcc}
+                  disabled={isCleaning}
+                  onChange={(e) => setPreserveIcc(e.target.checked)}
+                  className="h-4 w-4 rounded border-[var(--mrl-border-strong)] accent-[var(--mrl-accent)]"
+                />
+                <span className="font-medium text-[var(--mrl-ink)]">
+                  Keep ICC color profile
+                </span>
+              </label>
+            )}
+          </div>
+
+          <div className="mt-5 flex justify-end gap-2.5 border-t border-[var(--mrl-border)] pt-4">
+            <button
+              type="button"
+              onClick={() => setOptionsModalOpen(false)}
+              className="mrl-btn-accent min-h-10 px-6"
+            >
+              Done
+            </button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* Active loading state */}
       {isCleaning && stagedFile && (

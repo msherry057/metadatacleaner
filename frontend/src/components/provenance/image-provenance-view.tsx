@@ -276,27 +276,6 @@ export function ImageProvenanceView() {
         </section>
       )}
 
-      {stagedFile &&
-        !isUnsupportedDocument &&
-        !isVerifying &&
-        !activeError &&
-        !provenanceResult && (
-        <section className="mrl-panel-muted flex flex-col items-center justify-between gap-3 p-4 sm:flex-row">
-          <p className="text-xs text-[var(--mrl-ink-secondary)]">
-            Ready to inspect <span className="font-mono font-medium">{stagedFile.name}</span>{" "}
-            for C2PA manifests, signatures, trust status, and editing history.
-          </p>
-          <button
-            type="button"
-            onClick={handleInspectProvenance}
-            className="mrl-btn-primary shrink-0"
-          >
-            <ProvenanceIcon className="h-4 w-4" />
-            Verify Content Credentials
-          </button>
-        </section>
-      )}
-
       {provenanceResult && !isVerifying && (
         <ProvenanceResults result={provenanceResult} />
       )}

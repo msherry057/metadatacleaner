@@ -21,24 +21,8 @@ export function StoryLimitedSection() {
               Structural checks for additional formats.
             </h2>
             <p className="mrl-supporting max-w-md text-base leading-[1.68] text-[var(--mrl-ink-secondary)] sm:text-[1.125rem]">
-              TIFF and HEIC/HEIF uploads are scoped strictly to read-only
-              structural checks rather than full metadata workflows.
-            </p>
-
-            <ul className="space-y-2 border-t border-[var(--mrl-border)] pt-4 text-sm leading-relaxed text-[var(--mrl-ink-secondary)]">
-              <li>
-                <span className="font-medium text-[var(--mrl-ink)]">TIFF:</span>{" "}
-                structural header and IFD0 directory checks.
-              </li>
-              <li>
-                <span className="font-medium text-[var(--mrl-ink)]">HEIC / HEIF:</span>{" "}
-                ISOBMFF file signature checks.
-              </li>
-            </ul>
-
-            <p className="text-sm font-medium text-[var(--mrl-accent)]">
-              Convert TIFF or HEIC/HEIF images to JPEG or PNG beforehand for
-              full metadata removal.
+              TIFF and HEIC files only support quick read-only file checks. Use
+              JPEG or PNG when you want to clean metadata.
             </p>
           </div>
 

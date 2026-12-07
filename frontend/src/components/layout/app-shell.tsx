@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import {
-  NAV_ITEMS,
   PLATFORM_BUILD_INFO,
   type NavItem,
   type PlatformBuildInfo,
@@ -16,7 +15,6 @@ import { WorkspaceFileProvider } from "@/components/workspace/workspace-file-con
 
 export function AppShell({
   children,
-  navItems = NAV_ITEMS,
 }: {
   children: ReactNode;
   navItems?: readonly NavItem[];
@@ -67,7 +65,7 @@ export function AppShell({
             onCloseMobileMenu={() => setOpenForPath(null)}
           />
 
-          {!isHome && <ToolSubnav navItems={navItems} />}
+          {!isHome && <ToolSubnav />}
 
           <main
             id="main-content"
@@ -75,7 +73,7 @@ export function AppShell({
             className={
               isHome
                 ? "flex-1 outline-none"
-                : "mx-auto w-full min-w-0 max-w-6xl flex-1 px-4 py-6 outline-none sm:px-6 sm:py-7 lg:px-8"
+                : "mrl-nonhome mx-auto w-full min-w-0 max-w-6xl flex-1 px-4 py-6 outline-none sm:px-6 sm:py-7 lg:px-8"
             }
           >
             {children}

@@ -9,44 +9,56 @@ import { BrandMark } from "@/components/ui/icons";
 function FooterBrushMark() {
   return (
     <svg
-      viewBox="0 0 36 28"
+      viewBox="0 0 48 36"
       fill="none"
       aria-hidden="true"
-      className="pointer-events-none h-7 w-9"
+      className="pointer-events-none h-9 w-12 sm:h-10 sm:w-14"
     >
-      {/* Sleek swept metadata brush handle */}
+      {/* Smooth tapered brush handle */}
       <path
-        d="M27.5 3.5L18.5 12.5"
+        d="M38.5 3.5C34.2 7.2 29.4 11.4 24.5 15.8"
         stroke="#94A3B8"
-        strokeWidth="2.6"
+        strokeWidth="3.2"
         strokeLinecap="round"
       />
-      {/* Premium cobalt metallic ferrule */}
+      {/* Refined cobalt metallic ferrule */}
       <path
-        d="M15.2 11.2L20.2 16.2"
+        d="M20.2 14.2C22.4 16.4 24.8 18.8 26.8 20.8"
         stroke="#74A4DE"
-        strokeWidth="2.8"
+        strokeWidth="3.8"
         strokeLinecap="round"
       />
       <path
-        d="M14.2 12.2L19.2 17.2"
+        d="M18.8 15.6C21 17.8 23.4 20.2 25.4 22.2"
         stroke="#2660A4"
-        strokeWidth="1.6"
+        strokeWidth="2"
         strokeLinecap="round"
       />
-      {/* Sculpted fine bristles */}
+      {/* Smooth flowing bristles */}
       <path
-        d="M14.8 14.5C12.8 17 10.6 19.2 7.5 20.6M16.5 16.2C14.8 18.8 13.1 21 10.4 22.8M18.2 17.8C16.8 20.2 15.6 22.1 13.5 24"
+        d="M19.2 18.4C16.2 21.8 12.6 24.6 8.2 26.2"
         stroke="#F2F0E8"
-        strokeWidth="1.45"
+        strokeWidth="1.75"
         strokeLinecap="round"
       />
-      {/* Subtle clean sweep stroke */}
       <path
-        d="M4 23.5C6.2 24.4 8.8 24.7 11.2 24.2"
+        d="M21.4 20.4C18.8 23.9 15.6 26.8 11.4 28.8"
+        stroke="#F2F0E8"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+      />
+      <path
+        d="M23.6 22.4C21.4 25.6 18.8 28.4 15.4 30.6"
+        stroke="#F2F0E8"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+      />
+      {/* Smooth clean sweep motion arc */}
+      <path
+        d="M4.5 29.8C8.4 31.4 13.2 31.6 17.5 30.4"
         stroke="#74A4DE"
-        strokeOpacity="0.7"
-        strokeWidth="1.35"
+        strokeOpacity="0.75"
+        strokeWidth="1.65"
         strokeLinecap="round"
       />
     </svg>
@@ -58,16 +70,16 @@ export function SiteFooter() {
     <footer className="border-t border-[var(--mrl-footer-border)] bg-[var(--mrl-footer-bg)] text-[var(--mrl-footer-text)]">
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-12 lg:flex-row lg:items-start lg:gap-16">
-          <div className="shrink-0 pt-6 lg:max-w-sm">
+          <div className="shrink-0 pt-9 lg:max-w-md">
             <Link
               href="/"
-              className="group inline-flex items-center gap-3.5 rounded-[6px] py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mrl-accent)]"
+              className="group inline-flex items-center gap-4 rounded-[6px] py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mrl-accent)]"
             >
-              <BrandMark tone="dark" animated className="h-9 w-9 shrink-0" />
-              <span className="text-2xl font-semibold tracking-[-0.03em] leading-none text-[var(--mrl-footer-text)] sm:text-[1.85rem]">
+              <BrandMark tone="dark" animated className="h-10 w-10 shrink-0 sm:h-11 sm:w-11" />
+              <span className="text-[1.75rem] font-semibold tracking-[-0.03em] leading-none text-[var(--mrl-footer-text)] sm:text-[2.2rem] lg:text-[2.4rem]">
                 MetaData{" "}
                 <span className="relative inline-block">
-                  <span className="absolute -top-7 left-1/2 -translate-x-1/2 transition-transform duration-300 ease-out group-hover:-rotate-6">
+                  <span className="absolute -top-8 left-1/2 -translate-x-1/2 transition-transform duration-300 ease-out group-hover:-rotate-6 sm:-top-9">
                     <FooterBrushMark />
                   </span>
                   <span>Cleaner</span>

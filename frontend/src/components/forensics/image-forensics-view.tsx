@@ -300,24 +300,6 @@ export function ImageForensicsView() {
         </section>
       )}
 
-      {stagedFile && !isAnalyzing && !activeError && !activeResult && (
-        <section className="mrl-panel-muted flex flex-col items-center justify-between gap-3 p-4 sm:flex-row">
-          <p className="text-xs text-[var(--mrl-ink-secondary)]">
-            Ready to inspect{" "}
-            <span className="font-mono font-medium">{stagedFile.name}</span>{" "}
-            for signature mismatches, structural errors, and metadata anomalies.
-          </p>
-          <button
-            type="button"
-            onClick={handleAnalyzeForensics}
-            className="mrl-btn-primary shrink-0"
-          >
-            <ForensicsIcon className="h-4 w-4" />
-            Run Forensic Analysis
-          </button>
-        </section>
-      )}
-
       {!isPdf && !isDocx && forensicsResult && !isAnalyzing && (
         <ForensicsResults result={forensicsResult} />
       )}

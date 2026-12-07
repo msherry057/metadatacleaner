@@ -68,10 +68,9 @@ export function StoryImageSection() {
               Inspect. Understand. Clean.
             </h2>
             <p className="mrl-supporting max-w-md text-base leading-[1.68] text-[var(--mrl-ink-secondary)] sm:text-[1.125rem]">
-              Read embedded EXIF, XMP, IPTC, GPS, camera, software, and color
-              profile data on JPEG, PNG, and WebP files. Remove identifying
-              metadata through pixel re-encoding, with optional ICC profile
-              retention.
+              See hidden camera, GPS location, editing software, and author
+              details on JPEG, PNG, and WebP photos, then remove them to save a
+              clean copy.
             </p>
           </div>
 
