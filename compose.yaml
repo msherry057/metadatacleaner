@@ -1,0 +1,101 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    environment:
+      APP_NAME: Metadata Cleaner API
+      APP_VERSION: 0.1.0
+      ENVIRONMENT: ${BACKEND_ENVIRONMENT:-production}
+      API_V1_PREFIX: /api/v1
+      HOST: 0.0.0.0
+      PORT: "8000"
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
+      TRUSTED_HOSTS: ${TRUSTED_HOSTS:-localhost,127.0.0.1,backend}
+      TRUST_PROXY_HEADERS: ${TRUST_PROXY_HEADERS:-false}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      LOG_FORMAT: ${LOG_FORMAT:-json}
+      EXIFTOOL_TIMEOUT_SECONDS: ${EXIFTOOL_TIMEOUT_SECONDS:-15}
+      MAX_UPLOAD_SIZE_BYTES: ${MAX_UPLOAD_SIZE_BYTES:-10485760}
+      MAX_MULTIPART_OVERHEAD_BYTES: ${MAX_MULTIPART_OVERHEAD_BYTES:-1048576}
+      MAX_REPORT_REQUEST_BYTES: ${MAX_REPORT_REQUEST_BYTES:-16777216}
+      CLEANED_DOWNLOAD_TTL_SECONDS: ${CLEANED_DOWNLOAD_TTL_SECONDS:-600}
+      CLEANED_STORE_MAX_ITEMS: ${CLEANED_STORE_MAX_ITEMS:-32}
+      CLEANED_STORE_MAX_BYTES: ${CLEANED_STORE_MAX_BYTES:-134217728}
+      MAX_CONCURRENT_PROCESSING: ${MAX_CONCURRENT_PROCESSING:-4}
+      PROCESSING_ACQUIRE_TIMEOUT_SECONDS: ${PROCESSING_ACQUIRE_TIMEOUT_SECONDS:-0.5}
+      RATE_LIMIT_ENABLED: ${RATE_LIMIT_ENABLED:-true}
+      RATE_LIMIT_REQUESTS: ${RATE_LIMIT_REQUESTS:-120}
+      RATE_LIMIT_WINDOW_SECONDS: ${RATE_LIMIT_WINDOW_SECONDS:-60}
+      C2PA_VERIFY_TRUST: ${C2PA_VERIFY_TRUST:-true}
+      C2PA_ALLOW_REMOTE_MANIFEST_FETCH: "false"
+      C2PA_ALLOW_NETWORK_OCSP: "false"
+    ports:
+      - "127.0.0.1:8000:8000"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,mode=1777,size=256m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/ready', timeout=3).status == 200 else 1)",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+    networks:
+      - mrl_internal
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8000}
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: 0.0.0.0
+      NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8000}
+      BACKEND_INTERNAL_URL: http://backend:8000
+    ports:
+      - "127.0.0.1:3000:3000"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,mode=1777,size=64m
+      - /app/.next/cache:rw,noexec,nosuid,mode=1777,size=64m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    restart: unless-stopped
+    networks:
+      - mrl_internal
+
+networks:
+  mrl_internal:
+    driver: bridge
